@@ -638,15 +638,73 @@
   function versionRow(v) {
     var file = pickFile(v);
     var size = file && file.size ? (file.size / 1048576).toFixed(1) + " MB" : "";
-    var loaders = (v.loaders || []).join(", ");
-    var gvs = (v.game_versions || []).slice(0, 3).join(", ")
-      + ((v.game_versions || []).length > 3 ? " +" + (v.game_versions.length - 3) : "");
-    return '<div class="ver-row">'
-      + '<div class="ver-info"><strong>' + esc(v.version_number) + "</strong>"
-      + ' <span class="mod-tag vtype-' + esc(v.version_type) + '">' + esc(v.version_type) + "</span>"
-      + "<p>" + esc(loaders) + (loaders ? " | " : "") + esc(gvs) + " | " + esc(fmtDate(v.date_published)) + (size ? " | " + esc(size) : "") + "</p></div>"
-      + (file ? '<a class="btn btn-tonal btn-sm" href="' + esc(file.url) + '" download target="_blank" rel="noopener">Muat Turun</a>' : "")
+    var loaders = (v.loaders || []);
+    var gvs = (v.game_versions || []);
+    var gvsShort = gvs.slice(0, 3).join(", ") + (gvs.length > 3 ? " +" + (gvs.length - 3) : "");
+    var typeLabel = { release: "Release", beta: "Beta", alpha: "Alpha", snapshot: "Snapshot" }[v.version_type] || v.version_type;
+    return '<div class="ver-row vtype-' + esc(v.version_type) + '">'
+      + '<div class="ver-info">'
+      + '<div class="ver-top"><span class="ver-badge">' + esc(typeLabel) + "</span><strong>" + esc(v.version_number) + "</strong></div>"
+      + '<p class="ver-meta">'
+      + (loaders.length ? "<span>" + esc(loaders.join(", ")) + "</span>" : "")
+      + (gvs.length ? "<span title=\"" + esc(gvs.join(", ")) + "\">" + esc(gvsShort) + "</span>" : "")
+      + "<span>" + esc(fmtDate(v.date_published)) + "</span>"
+      + (size ? "<span>" + esc(size) + "</span>" : "")
+      + "</p></div>"
+      + (file ? '<a class="icon-btn ver-dl" href="' + esc(file.url) + '" download target="_blank" rel="noopener" aria-label="Muat turun versi ' + esc(v.version_number) + '"><span class="material-symbols-rounded" aria-hidden="true">download</span></a>' : "")
       + "</div>";
+  }
+
+  var verAll = [];
+  var verShown = 30;
+  var verFilterType = "semua";
+  var verFilterLoaders = [];
+  var verListEl = null;
+  var PAGE = 30;
+
+  function verFiltered() {
+    var q = (document.getElementById("verQuickSearch").value || "").trim().toLowerCase();
+    return verAll.filter(function (v) {
+      if (verFilterType !== "semua" && v.version_type !== verFilterType) return false;
+      if (verFilterLoaders.length) {
+        var ls = v.loaders || [];
+        var ok = verFilterLoaders.every(function (l) { return ls.indexOf(l) !== -1; });
+        if (!ok) return false;
+      }
+      if (!q) return true;
+      return ((v.version_number || "") + " " + (v.game_versions || []).join(" ") + " " + (v.loaders || []).join(" "))
+        .toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderVerLoaders() {
+    var seen = [];
+    verAll.forEach(function (v) {
+      (v.loaders || []).forEach(function (l) {
+        if (seen.indexOf(l) === -1) seen.push(l);
+      });
+    });
+    document.getElementById("verLoaderChips").innerHTML = seen.map(function (l) {
+      var on = verFilterLoaders.indexOf(l) !== -1;
+      return '<button class="fchip" data-vloader="' + esc(l) + '" aria-pressed="' + on + '">' + esc(l) + "</button>";
+    }).join("");
+  }
+
+  function renderVersions() {
+    var filtered = verFiltered();
+    var counts = { release: 0, beta: 0, alpha: 0, snapshot: 0 };
+    verAll.forEach(function (v) {
+      if (counts[v.version_type] !== undefined) counts[v.version_type]++;
+    });
+    document.getElementById("verSummary").textContent =
+      verAll.length + " versi · " + counts.release + " release"
+      + (filtered.length !== verAll.length ? " · " + filtered.length + " sepadan" : "");
+
+    verListEl.innerHTML = filtered.slice(0, verShown).map(versionRow).join("")
+      || '<p class="chip-empty">Tiada versi sepadan.</p>';
+    var more = document.getElementById("verMore");
+    more.hidden = filtered.length <= verShown;
+    more.textContent = "Muat Lagi (" + Math.min(PAGE, filtered.length - verShown) + " lagi)";
   }
 
   function openVersions(slug, name) {
@@ -654,15 +712,29 @@
     versionsModal.hidden = false;
     requestAnimationFrame(function () { versionsModal.classList.add("is-open"); });
     versionsClose.focus();
-    var list = document.getElementById("versionsList");
-    list.innerHTML = '<p class="chip-empty">Memuatkan senarai versi...</p>';
+    verListEl = document.getElementById("versionsList");
+    verAll = [];
+    verShown = PAGE;
+    verFilterType = "semua";
+    verFilterLoaders = [];
+    document.getElementById("verQuickSearch").value = "";
+    document.querySelectorAll("#verTypeChips .fchip").forEach(function (b) {
+      var on = b.getAttribute("data-vfilter") === "semua";
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    document.getElementById("verLoaderChips").innerHTML = "";
+    document.getElementById("verMore").hidden = true;
+    verListEl.innerHTML = '<p class="chip-empty ver-loading"><span class="ver-spinner" aria-hidden="true"></span>Memuatkan senarai versi...</p>';
     fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (vers) {
-        list.innerHTML = (vers || []).map(versionRow).join("") || '<p class="chip-empty">Tiada versi diterbitkan.</p>';
+        verAll = vers || [];
+        renderVerLoaders();
+        renderVersions();
       })
       .catch(function () {
-        list.innerHTML = '<p class="chip-empty">Gagal memuatkan versi. Semak sambungan internet anda.</p>';
+        verListEl.innerHTML = '<p class="chip-empty">Gagal memuatkan versi. Semak sambungan internet anda.</p>';
       });
   }
 
@@ -672,6 +744,44 @@
   }
   versionsClose.addEventListener("click", closeVersions);
   versionsModal.querySelector("[data-close-versions]").addEventListener("click", closeVersions);
+
+  document.getElementById("verTypeChips").addEventListener("click", function (e) {
+    var btn = e.target.closest(".fchip");
+    if (!btn) return;
+    document.querySelectorAll("#verTypeChips .fchip").forEach(function (b) {
+      b.classList.remove("is-active");
+      b.setAttribute("aria-pressed", "false");
+    });
+    btn.classList.add("is-active");
+    btn.setAttribute("aria-pressed", "true");
+    verFilterType = btn.getAttribute("data-vfilter");
+    verShown = PAGE;
+    renderVersions();
+  });
+  document.getElementById("verLoaderChips").addEventListener("click", function (e) {
+    var btn = e.target.closest(".fchip");
+    if (!btn) return;
+    var l = btn.getAttribute("data-vloader");
+    var on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    var i = verFilterLoaders.indexOf(l);
+    if (on && i === -1) verFilterLoaders.push(l);
+    if (!on && i !== -1) verFilterLoaders.splice(i, 1);
+    verShown = PAGE;
+    renderVersions();
+  });
+  var verQuickTimer;
+  document.getElementById("verQuickSearch").addEventListener("input", function () {
+    clearTimeout(verQuickTimer);
+    verQuickTimer = setTimeout(function () {
+      verShown = PAGE;
+      renderVersions();
+    }, 180);
+  });
+  document.getElementById("verMore").addEventListener("click", function () {
+    verShown += PAGE;
+    renderVersions();
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !versionsModal.hidden) closeVersions();
   });
