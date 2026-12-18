@@ -13,7 +13,8 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
   - [Nux Launcher 2](https://www.nuxlauncher.site/)
   - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
   - Launcher PC: coming soon
-- **Carian mod terus dari API Modrinth** tanpa sebarang kunci API, dengan penapis jenis (mod / modpack / resource pack / shader), loader (Fabric / Forge / NeoForge / Quilt), versi Minecraft dan susunan
+- **Carian mod gaya UI Modrinth**: tab jenis (Mod / Modpack / Resource Pack / Shader), susun (relevan, muat turun, ikutan, terbaharu, dikemas kini), paparan 6 hingga 100 hasil dan paginasi penuh
+- **Panel penapis dalam pop-up M3** dengan data langsung dari API Modrinth (real-time, automatik): versi Minecraft (1.0 hingga terkini, boleh dicari), loader (Fabric, Forge, NeoForge, Quilt, Rift dan lain), kategori (Adventure hingga World Generation), persekitaran (pelanggan/pelayan) dan lesen
 - **Tema Material You (Material Design 3 Expressive)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex, elevation berperingkat dan gerakan spring yang hidup
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
