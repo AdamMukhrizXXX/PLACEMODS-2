@@ -195,65 +195,56 @@
 
   <section id="mods" class="section" aria-labelledby="mods-h" hidden>
     <h2 id="mods-h" class="section-title">Cari mod di Modrinth</h2>
-    <p class="section-sub">Hasil carian datang terus dari API Modrinth semasa halaman dibuka. Tapis ikut jenis, loader dan versi Minecraft anda.</p>
+    <p class="section-sub">Susun atur carian mengikut gaya Modrinth. Senarai versi, loader, kategori dan lesen diambil secara langsung dari API Modrinth setiap kali laman dibuka.</p>
 
-    <form id="modForm" class="mod-controls" role="search">
-      <div class="field field-search">
-        <label for="modQuery">Cari mod</label>
-        <div class="search-wrap">
-          <span class="material-symbols-rounded" aria-hidden="true">search</span>
-          <input type="search" id="modQuery" name="q" placeholder="Contoh: sodium, JEI, create..." autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="modType">Jenis</label>
-        <select id="modType" name="type">
-          <option value="mod">Mod</option>
-          <option value="modpack">Modpack</option>
-          <option value="resourcepack">Resource Pack</option>
-          <option value="shader">Shader</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="modLoader">Loader</label>
-        <select id="modLoader" name="loader">
-          <option value="">Semua</option>
-          <option value="fabric">Fabric</option>
-          <option value="forge">Forge</option>
-          <option value="neoforge">NeoForge</option>
-          <option value="quilt">Quilt</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="modVersion">Versi Minecraft</label>
-        <input type="text" id="modVersion" name="version" list="versionList" placeholder="cth. 1.21.1" autocomplete="off">
-        <datalist id="versionList">
-          <option value="1.21.1"></option>
-          <option value="1.21"></option>
-          <option value="1.20.4"></option>
-          <option value="1.20.1"></option>
-          <option value="1.19.2"></option>
-          <option value="1.18.2"></option>
-          <option value="1.16.5"></option>
-        </datalist>
-      </div>
-      <div class="field">
-        <label for="modSort">Susun</label>
-        <select id="modSort" name="sort">
-          <option value="relevance">Paling berkaitan</option>
-          <option value="downloads">Paling banyak dimuat turun</option>
-          <option value="follows">Paling banyak diikuti</option>
-          <option value="newest">Terbaharu diterbitkan</option>
-          <option value="updated">Baru dikemas kini</option>
-        </select>
-      </div>
-    </form>
-
-    <div id="modStatus" class="mod-status" role="status" aria-live="polite"></div>
-    <div id="modResults" class="mod-grid" aria-live="polite"></div>
-    <div class="mod-more">
-      <button id="modMore" class="btn btn-tonal" hidden>Muat Lebih Banyak</button>
+    <div class="mod-tabs" role="tablist" aria-label="Jenis projek">
+      <button class="mod-tab is-active" role="tab" aria-selected="true" data-type="mod">Mod</button>
+      <button class="mod-tab" role="tab" aria-selected="false" data-type="modpack">Modpack</button>
+      <button class="mod-tab" role="tab" aria-selected="false" data-type="resourcepack">Resource Pack</button>
+      <button class="mod-tab" role="tab" aria-selected="false" data-type="shader">Shader</button>
     </div>
+
+    <div class="mod-toolbar">
+      <div class="search-wrap">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <label class="sr-only" for="modQuery">Cari projek</label>
+        <input type="search" id="modQuery" placeholder="Cari projek di Modrinth..." autocomplete="off">
+      </div>
+      <button id="filterBtn" class="btn btn-tonal" aria-haspopup="dialog">
+        <span class="material-symbols-rounded" aria-hidden="true">tune</span>Penapis
+        <span id="filterCount" class="filter-count" hidden></span>
+      </button>
+      <label class="toolbar-select">
+        <span>Susun</span>
+        <select id="modSort">
+          <option value="relevance">Relevan</option>
+          <option value="downloads">Muat turun</option>
+          <option value="follows">Ikutan</option>
+          <option value="newest">Terbaharu</option>
+          <option value="updated">Dikemas kini</option>
+        </select>
+      </label>
+      <label class="toolbar-select">
+        <span>Paparan</span>
+        <select id="modLimit">
+          <option value="6">6</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="activeFilters" class="active-filters" aria-live="polite"></div>
+    <div id="modStatus" class="mod-status" role="status" aria-live="polite"></div>
+    <div id="modResults" class="mod-list" aria-live="polite"></div>
+
+    <nav class="mod-pagination" aria-label="Muka surat hasil">
+      <button id="pagePrev" class="btn btn-tonal" disabled>Sebelum</button>
+      <span id="pageInfo" class="page-info"></span>
+      <button id="pageNext" class="btn btn-tonal" disabled>Seterusnya</button>
+    </nav>
   </section>
 
   <section id="panduan" class="section" aria-labelledby="panduan-h" hidden>
@@ -320,6 +311,50 @@
   </section>
 
 </main>
+
+<div id="filterModal" class="modal" hidden>
+  <button class="modal-scrim" aria-label="Tutup penapis tanpa ubah" data-close-modal></button>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+    <header class="modal-head">
+      <h3 id="filterTitle"><span class="material-symbols-rounded" aria-hidden="true">tune</span>Penapis Carian</h3>
+      <button id="modalClose" class="icon-btn" aria-label="Tutup penapis">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="modal-body">
+      <fieldset class="filter-group">
+        <legend><span class="material-symbols-rounded" aria-hidden="true">videogame_asset</span>Versi Minecraft</legend>
+        <label class="sr-only" for="verSearch">Cari versi</label>
+        <input type="search" id="verSearch" placeholder="Cari versi, cth. 1.21..." autocomplete="off">
+        <div id="verChips" class="chip-cloud" role="group" aria-label="Pilih versi"></div>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend><span class="material-symbols-rounded" aria-hidden="true">handyman</span>Loader</legend>
+        <div id="loaderChips" class="chip-cloud" role="group" aria-label="Pilih loader"></div>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend><span class="material-symbols-rounded" aria-hidden="true">category</span>Kategori</legend>
+        <div id="catChips" class="chip-cloud" role="group" aria-label="Pilih kategori"></div>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend><span class="material-symbols-rounded" aria-hidden="true">devices</span>Persekitaran</legend>
+        <div id="envChips" class="chip-cloud" role="group" aria-label="Pilih persekitaran">
+          <button class="fchip" data-env="client" aria-pressed="false">Pelanggan</button>
+          <button class="fchip" data-env="server" aria-pressed="false">Pelayan</button>
+        </div>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend><span class="material-symbols-rounded" aria-hidden="true">gavel</span>Lesen</legend>
+        <label class="sr-only" for="licSelect">Pilih lesen</label>
+        <select id="licSelect"><option value="">Semua lesen</option></select>
+      </fieldset>
+    </div>
+    <footer class="modal-foot">
+      <button id="clearFilters" class="btn btn-text">Kosongkan Semua</button>
+      <button id="modalDone" class="btn btn-filled">Selesai</button>
+    </footer>
+  </div>
+</div>
 
 <footer class="footer">
   <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
