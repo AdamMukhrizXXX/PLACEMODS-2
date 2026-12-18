@@ -14,8 +14,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
   - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
   - Launcher PC: coming soon
 - **Carian mod terus dari API Modrinth** tanpa sebarang kunci API, dengan penapis jenis (mod / modpack / resource pack / shader), loader (Fabric / Forge / NeoForge / Quilt), versi Minecraft dan susunan
-- **Butang carian CurseForge** (pautan terus ke laman CurseForge; API CurseForge memerlukan kunci peribadi pelayan, jadi ia tidak boleh dipanggil dari laman statik tanpa pelayan proxy)
-- **Tema Material You (Material Design 3)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex
+- **Tema Material You (Material Design 3 Expressive)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex, elevation berperingkat dan gerakan spring yang hidup
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
 
