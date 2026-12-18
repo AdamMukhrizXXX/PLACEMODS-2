@@ -592,30 +592,6 @@ main {
   font-size: 0.98rem;
 }
 .search-wrap input::placeholder { color: var(--outline); }
-.toolbar-select {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface-container);
-  border: 1px solid var(--outline-variant);
-  border-radius: 999px;
-  padding: 0 6px 0 16px;
-  min-height: 50px;
-}
-.toolbar-select > span {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--on-surface-variant);
-  white-space: nowrap;
-}
-.toolbar-select select {
-  border: none;
-  background: transparent;
-  color: var(--primary);
-  font-weight: 700;
-  min-height: 44px;
-  padding-right: 6px;
-}
 .filter-count {
   min-width: 22px;
   height: 22px;
@@ -777,8 +753,7 @@ main {
 .modal-card {
   position: relative;
   width: min(560px, 100%);
-  max-height: min(86vh, 760px);
-  background: var(--surface-container-high);
+  max-height: min(86vh, 760px);  background: var(--surface-container-high);
   border-radius: var(--radius-xl);
   box-shadow: var(--elev-3);
   display: flex;
@@ -802,6 +777,7 @@ main {
   justify-content: space-between;
   padding: 18px 20px 10px 24px;
 }
+.modal-card-sm { width: min(440px, 100%); }
 .modal-head h3 {
   margin: 0;
   font-family: var(--font-display);

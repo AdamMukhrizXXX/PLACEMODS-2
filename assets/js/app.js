@@ -103,9 +103,11 @@
 
   /* ===== Elemen carian ===== */
   var queryInput = document.getElementById("modQuery");
-  var sortSelect = document.getElementById("modSort");
-  var limitSelect = document.getElementById("modLimit");
   var filterBtn = document.getElementById("filterBtn");
+  var sortBtn = document.getElementById("sortBtn");
+  var viewBtn = document.getElementById("viewBtn");
+  var sortLabel = document.getElementById("sortLabel");
+  var viewLabel = document.getElementById("viewLabel");
   var filterCount = document.getElementById("filterCount");
   var statusEl = document.getElementById("modStatus");
   var resultsEl = document.getElementById("modResults");
@@ -124,6 +126,13 @@
   var envChips = document.getElementById("envChips");
   var licSelect = document.getElementById("licSelect");
   var clearBtn = document.getElementById("clearFilters");
+
+  var svModal = document.getElementById("sortViewModal");
+  var svClose = document.getElementById("svClose");
+  var svDone = document.getElementById("svDone");
+  var svReset = document.getElementById("svReset");
+  var sortChips = document.getElementById("sortChips");
+  var limitChips = document.getElementById("limitChips");
 
   var state = {
     query: "", type: "mod", sort: "relevance", limit: 10, page: 1, total: 0,
@@ -169,6 +178,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       if (!modal.hidden) closeModal();
+      if (!svModal.hidden) closeSv();
       if (document.body.classList.contains("sidebar-open")) setSidebar(false);
     }
   });
@@ -399,14 +409,65 @@
       scheduleSearch();
     });
   });
-  sortSelect.addEventListener("change", function () {
-    state.sort = sortSelect.value;
+  /* ===== Modal susun & paparan ===== */
+  var SORT_NAMES = { relevance: "Relevan", downloads: "Muat turun", follows: "Ikutan", newest: "Terbaharu", updated: "Dikemas kini" };
+  var svOpener = null;
+
+  function renderSvChips() {
+    sortChips.querySelectorAll(".fchip").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-sort") === state.sort));
+    });
+    limitChips.querySelectorAll(".fchip").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-limit"), 10) === state.limit));
+    });
+    sortLabel.textContent = "Susun: " + (SORT_NAMES[state.sort] || state.sort);
+    viewLabel.textContent = "Paparan: " + state.limit;
+  }
+
+  function openSv(opener) {
+    svOpener = opener || sortBtn;
+    renderSvChips();
+    svModal.hidden = false;
+    requestAnimationFrame(function () { svModal.classList.add("is-open"); });
+    svClose.focus();
+  }
+  function closeSv() {
+    svModal.classList.remove("is-open");
+    setTimeout(function () { svModal.hidden = true; }, 250);
+    svOpener.focus();
+  }
+
+  sortBtn.addEventListener("click", function () { openSv(sortBtn); });
+  viewBtn.addEventListener("click", function () { openSv(viewBtn); });
+  svClose.addEventListener("click", closeSv);
+  svDone.addEventListener("click", closeSv);
+  svModal.querySelector("[data-close-sv]").addEventListener("click", closeSv);
+
+  function singleSelect(container, apply) {
+    container.addEventListener("click", function (e) {
+      var btn = e.target.closest(".fchip");
+      if (!btn) return;
+      container.querySelectorAll(".fchip").forEach(function (b) {
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.setAttribute("aria-pressed", "true");
+      apply(btn);
+      renderSvChips();
+      scheduleSearch();
+    });
+  }
+  singleSelect(sortChips, function (btn) { state.sort = btn.getAttribute("data-sort"); state.page = 1; });
+  singleSelect(limitChips, function (btn) { state.limit = parseInt(btn.getAttribute("data-limit"), 10) || 10; state.page = 1; });
+
+  svReset.addEventListener("click", function () {
+    state.sort = "relevance";
+    state.limit = 10;
+    state.page = 1;
+    renderSvChips();
     scheduleSearch();
   });
-  limitSelect.addEventListener("change", function () {
-    state.limit = parseInt(limitSelect.value, 10) || 10;
-    scheduleSearch();
-  });
+  renderSvChips();
+
   queryInput.addEventListener("input", function () {
     state.query = queryInput.value.trim();
     clearTimeout(fetchTimer);
