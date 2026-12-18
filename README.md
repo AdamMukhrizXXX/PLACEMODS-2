@@ -12,9 +12,14 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
   - [Cryogenic Launcher](https://github.com/RussoViller/Cryogenic-Launcher)
   - [Nux Launcher 2](https://www.nuxlauncher.site/)
   - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
+  - [Zeryth Launcher](https://github.com/ZerythLauncher/Zeryth-Launcher), [ZL2 Offline](https://github.com/maulana-id/ZalithLauncher2_Offline), [FuryMC Launcher](https://github.com/FuryMCLauncher/FuryMCLauncher)
   - Launcher PC: coming soon
+- **Muat turun terus launcher**: butang Muat Turun mengambil APK terkini secara langsung dari GitHub Releases (versi dipaparkan pada butang); Nux Launcher kekal ke laman rasminya
+- **Halaman utama gaya Modrinth**: carian besar, baris **Mod Terhangat** mendatar (data langsung, boleh tatal dengan butang anak panah)
+- **Muat turun terus mod**: butang Muat Turun pada setiap hasil mengambil fail terkini terus dari CDN Modrinth; butang **Versi** membuka senarai semua versi mod dengan muat turun terus setiap satu
 - **Carian mod gaya UI Modrinth**: tab jenis (Mod / Modpack / Resource Pack / Shader), susun (relevan, muat turun, ikutan, terbaharu, dikemas kini), paparan 6 hingga 100 hasil dan paginasi penuh
-- **Panel penapis dalam pop-up M3** dengan data langsung dari API Modrinth (real-time, automatik): versi Minecraft (1.0 hingga terkini, boleh dicari), loader (Fabric, Forge, NeoForge, Quilt, Rift dan lain), kategori (Adventure hingga World Generation), persekitaran (pelanggan/pelayan) dan lesen
+- **Panel penapis dalam pop-up M3** dengan data langsung dari API Modrinth (real-time, automatik): cip jenis versi **Release / Beta / Snapshot / Alpha**, versi Minecraft 1.0 hingga terkini (boleh dicari), loader (Fabric hingga Rift), kategori (Adventure hingga World Generation), persekitaran (pelanggan/pelayan) dan lesen
+- **Splash loading Material You dengan langkah**: menyemak sambungan peranti, auto-detect sambungan internet (uji sebenar ke API Modrinth), menyiapkan antara muka
 - **Tema Material You (Material Design 3 Expressive)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex, elevation berperingkat dan gerakan spring yang hidup
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
