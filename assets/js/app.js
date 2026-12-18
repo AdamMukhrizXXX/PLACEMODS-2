@@ -191,6 +191,31 @@
     });
   }
 
+  var CAT_HEADERS = {
+    gameplay: "Permainan", optimization: "Pengoptimuman", adventure: "Pengembaraan",
+    utility: "Utiliti", technology: "Teknologi", worldgen: "Penjanaan Dunia",
+    library: "Perpustakaan", education: "Pendidikan", equipment: "Peralatan",
+    food: "Makanan", storage: "Storan", social: "Sosial"
+  };
+
+  function groupCategories(type) {
+    var order = [];
+    var map = {};
+    categoriesForType(type).forEach(function (c) {
+      var h = c.header || "Lain-lain";
+      if (!map[h]) { map[h] = []; order.push(h); }
+      map[h].push(c);
+    });
+    return order.map(function (h) {
+      return { label: CAT_HEADERS[h] || h, items: map[h] };
+    });
+  }
+
+  function setCount(el, n) {
+    el.textContent = n;
+    el.hidden = n === 0;
+  }
+
   function renderFilterOptions() {
     var q = (verSearch.value || "").trim().toLowerCase();
 
@@ -210,10 +235,13 @@
         + svgIcon(l.icon) + esc(l.name) + "</button>";
     }).join("");
 
-    catChips.innerHTML = categoriesForType(state.type).map(function (c) {
-      var on = state.filters.categories.indexOf(c.name) !== -1;
-      return '<button class="fchip" data-cat="' + esc(c.name) + '" aria-pressed="' + on + '">'
-        + svgIcon(c.icon) + esc(c.name) + "</button>";
+    catChips.innerHTML = groupCategories(state.type).map(function (g) {
+      var chips = g.items.map(function (c) {
+        var on = state.filters.categories.indexOf(c.name) !== -1;
+        return '<button class="fchip" data-cat="' + esc(c.name) + '" aria-pressed="' + on + '">'
+          + svgIcon(c.icon) + esc(c.name) + "</button>";
+      }).join("");
+      return '<div class="cat-sub"><h4 class="cat-sub-title">' + esc(g.label) + '</h4><div class="chip-cloud chip-cloud-flat">' + chips + "</div></div>";
     }).join("");
 
     envChips.querySelectorAll(".fchip").forEach(function (btn) {
@@ -234,6 +262,14 @@
       + state.filters.categories.length + state.filters.env.length + (state.filters.license ? 1 : 0);
     filterCount.textContent = n;
     filterCount.hidden = n === 0;
+    setCount(document.getElementById("cntVersi"), state.filters.versions.length);
+    setCount(document.getElementById("cntLoader"), state.filters.loaders.length);
+    setCount(document.getElementById("cntCat"), state.filters.categories.length);
+    setCount(document.getElementById("cntEnv"), state.filters.env.length);
+    setCount(document.getElementById("cntLic"), state.filters.license ? 1 : 0);
+    modalDone.innerHTML = n
+      ? 'Selesai<span class="btn-count">' + n + "</span>"
+      : "Selesai";
     renderActiveFilters();
   }
 
@@ -282,6 +318,14 @@
 
   function clearAllFilters() {
     state.filters = { versions: [], loaders: [], categories: [], env: [], license: "" };
+    state.versionType = "semua";
+    document.querySelectorAll(".tchip").forEach(function (b) {
+      var on = b.getAttribute("data-vtype") === "semua";
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    verSearch.value = "";
+    licSelect.value = "";
     renderFilterOptions();
     scheduleSearch();
   }
@@ -299,6 +343,14 @@
   chipContainer("loader", loaderChips);
   chipContainer("cat", catChips);
   chipContainer("env", envChips);
+
+  document.querySelectorAll("[data-fgroup-toggle]").forEach(function (head) {
+    head.addEventListener("click", function () {
+      var g = head.closest(".fgroup");
+      var closed = g.classList.toggle("is-closed");
+      head.setAttribute("aria-expanded", String(!closed));
+    });
+  });
 
   activeFiltersEl.addEventListener("click", function (e) {
     var btn = e.target.closest(".afchip");
