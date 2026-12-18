@@ -377,6 +377,15 @@ main {
 .icon-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
 .icon-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
 .icon-muted { background: var(--surface-container-high); color: var(--outline); }
+.launcher-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-container-high);
+}
+.launcher-card.is-featured .launcher-icon { box-shadow: 0 2px 8px var(--shadow); }
 
 .home-grid {
   display: grid;
