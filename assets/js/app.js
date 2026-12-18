@@ -104,10 +104,8 @@
   /* ===== Elemen carian ===== */
   var queryInput = document.getElementById("modQuery");
   var filterBtn = document.getElementById("filterBtn");
-  var sortBtn = document.getElementById("sortBtn");
-  var viewBtn = document.getElementById("viewBtn");
-  var sortLabel = document.getElementById("sortLabel");
-  var viewLabel = document.getElementById("viewLabel");
+  var sortViewBtn = document.getElementById("sortViewBtn");
+  var sortViewLabel = document.getElementById("sortViewLabel");
   var filterCount = document.getElementById("filterCount");
   var statusEl = document.getElementById("modStatus");
   var resultsEl = document.getElementById("modResults");
@@ -420,12 +418,11 @@
     limitChips.querySelectorAll(".fchip").forEach(function (b) {
       b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-limit"), 10) === state.limit));
     });
-    sortLabel.textContent = "Susun: " + (SORT_NAMES[state.sort] || state.sort);
-    viewLabel.textContent = "Paparan: " + state.limit;
+    sortViewLabel.textContent = "Susun: " + (SORT_NAMES[state.sort] || state.sort) + " · " + state.limit;
   }
 
-  function openSv(opener) {
-    svOpener = opener || sortBtn;
+  function openSv() {
+    svOpener = sortViewBtn;
     renderSvChips();
     svModal.hidden = false;
     requestAnimationFrame(function () { svModal.classList.add("is-open"); });
@@ -437,8 +434,7 @@
     svOpener.focus();
   }
 
-  sortBtn.addEventListener("click", function () { openSv(sortBtn); });
-  viewBtn.addEventListener("click", function () { openSv(viewBtn); });
+  sortViewBtn.addEventListener("click", function () { openSv(); });
   svClose.addEventListener("click", closeSv);
   svDone.addEventListener("click", closeSv);
   svModal.querySelector("[data-close-sv]").addEventListener("click", closeSv);
