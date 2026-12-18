@@ -1035,5 +1035,264 @@
   else document.addEventListener("DOMContentLoaded", function () { setTimeout(runSplash, 200); });
   setTimeout(finishSplash, 7000);
 
+
+  /* ===== AI Analisis (Groq + senarai pembekal AI) ===== */
+  var AI_PROVIDERS = {
+    groq: { name: "Groq", url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", keyUrl: "https://console.groq.com/keys", keyName: "console.groq.com/keys" },
+    openrouter: { name: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct", keyUrl: "https://openrouter.ai/keys", keyName: "openrouter.ai/keys" },
+    gemini: { name: "Google Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.0-flash", keyUrl: "https://aistudio.google.com/apikey", keyName: "aistudio.google.com/apikey" },
+    mistral: { name: "Mistral AI", url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-large-latest", keyUrl: "https://console.mistral.ai/api-keys", keyName: "console.mistral.ai" },
+    cerebras: { name: "Cerebras", url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b", keyUrl: "https://cloud.cerebras.ai", keyName: "cloud.cerebras.ai" },
+    openai: { name: "OpenAI", url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys", keyName: "platform.openai.com" },
+    custom: { name: "Custom", url: "", model: "", keyUrl: "", keyName: "pembekal anda" }
+  };
+  var AI_MODES = {
+    analisis: "Anda ialah pembantu teknikal Minecraft berpengalaman. Analisis log ralat, crash report, stack trace JVM, konflik mod dan masalah launcher (Zalith, Nux, Cryogenic, dsb.). Jawab dalam Bahasa Melayu yang jelas: (1) Punca, (2) Penyelesaian bernombor, (3) Tip pencegahan. Guna blok kod untuk arahan dan fail. Jika log tidak lengkap, nyatakan apa maklumat tambahan diperlukan.",
+    ringkas: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu, Maksimum 4 ayat, terus kepada inti pati.",
+    langkah: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu sebagai langkah demi langkah bernombor yang ringkas dan boleh diikuti oleh pemula."
+  };
+  var aiModal = document.getElementById("aiModal");
+  var aiClose = document.getElementById("aiClose");
+  var aiSettingsBtn = document.getElementById("aiSettingsBtn");
+  var aiSettings = document.getElementById("aiSettings");
+  var aiProvider = document.getElementById("aiProvider");
+  var aiModel = document.getElementById("aiModel");
+  var aiKey = document.getElementById("aiKey");
+  var aiKeyLink = document.getElementById("aiKeyLink");
+  var aiChat = document.getElementById("aiChat");
+  var aiWelcome = document.getElementById("aiWelcome");
+  var aiMessages = document.getElementById("aiMessages");
+  var aiInput = document.getElementById("aiInput");
+  var aiSend = document.getElementById("aiSend");
+  var aiStatus = document.getElementById("aiStatus");
+  var aiOpener = null;
+  var aiMsgs = [];
+  var aiBusy = false;
+  var aiMode = "analisis";
+
+  function aiLoadCfg() {
+    var c = (readCache("ai-cfg") || {}).data || {};
+    return { provider: AI_PROVIDERS[c.provider] ? c.provider : "groq", key: c.key || "", model: c.model || "" };
+  }
+  function aiSaveCfg() {
+    writeCache("ai-cfg", { provider: aiProvider.value, key: aiKey.value.trim(), model: aiModel.value.trim() });
+  }
+  function aiLoadMsgs() {
+    var c = readCache("ai-chat");
+    return c && c.data && c.data.length ? c.data : [];
+  }
+  function aiSaveMsgs() {
+    writeCache("ai-chat", aiMsgs.slice(-40));
+  }
+
+  function aiMd(t) {
+    var e = esc(t);
+    e = e.replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, function (_, c) {
+      return '<pre class="ai-code"><code>' + c.replace(/\n$/, "") + "</code></pre>";
+    });
+    e = e.replace(/`([^`\n]+)`/g, '<code class="ai-inline">$1</code>');
+    e = e.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    e = e.replace(/^#{1,4} (.+)$/gm, "<h4>$1</h4>");
+    e = e.replace(/^[-*] (.+)$/gm, "<li>$1</li>");
+    e = e.replace(/^\d+[.)] (.+)$/gm, "<li>$1</li>");
+    e = e.replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, "<ul>$1</ul>");
+    e = e.split(/\n{2,}/).map(function (p) {
+      var t2 = p.trim();
+      if (!t2) return "";
+      if (/^<(pre|ul|h4)/.test(t2)) return t2;
+      return "<p>" + p.replace(/\n/g, "<br>") + "</p>";
+    }).join("");
+    return e || "<p></p>";
+  }
+
+  function aiRenderMsg(m) {
+    var side = m.role === "user" ? "user" : "bot";
+    return '<div class="ai-msg ai-msg-' + side + '"><div class="ai-bubble">' + aiMd(m.content) + "</div></div>";
+  }
+
+  function aiRefresh() {
+    if (!aiMsgs.length) {
+      aiWelcome.hidden = false;
+      aiMessages.hidden = true;
+      aiMessages.innerHTML = "";
+      return;
+    }
+    aiWelcome.hidden = true;
+    aiMessages.hidden = false;
+    aiMessages.innerHTML = aiMsgs.map(aiRenderMsg).join("");
+    aiChat.scrollTop = aiChat.scrollHeight;
+  }
+
+  function aiTyping(on) {
+    var t = aiMessages.querySelector(".ai-typing");
+    if (on && !t) {
+      var d = document.createElement("div");
+      d.className = "ai-msg ai-msg-bot ai-typing";
+      d.innerHTML = '<div class="ai-bubble"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></div>';
+      aiMessages.appendChild(d);
+      aiChat.scrollTop = aiChat.scrollHeight;
+    }
+    if (!on && t) t.remove();
+  }
+
+  function aiCfgReady() {
+    var cfg = aiLoadCfg();
+    var p = AI_PROVIDERS[cfg.provider];
+    var url = cfg.provider === "custom" ? (cfg.model.split("|")[0] || "") : p.url;
+    return { ok: !!(cfg.key && url), cfg: cfg, url: url };
+  }
+
+  function aiSendMsg() {
+    var text = aiInput.value.trim();
+    if (!text || aiBusy) return;
+    var ready = aiCfgReady();
+    if (!ready.ok) {
+      aiStatus.textContent = "Sila masukkan kunci API" + (ready.cfg.provider === "custom" ? " dan URL endpoint dalam tetapan." : " " + AI_PROVIDERS[ready.cfg.provider].keyName + " dalam tetapan (ikon gear).");
+      aiSettingsBtn.click();
+      return;
+    }
+    aiInput.value = "";
+    aiInput.style.height = "auto";
+    aiMsgs.push({ role: "user", content: text });
+    aiSaveMsgs();
+    aiRefresh();
+    aiRun(ready);
+  }
+
+  function aiRun(ready) {
+    var p = AI_PROVIDERS[ready.cfg.provider];
+    var model = ready.cfg.provider === "custom"
+      ? (ready.cfg.model.split("|")[1] || "default")
+      : (ready.cfg.model || p.model);
+    var url = ready.url;
+    aiBusy = true;
+    aiSend.disabled = true;
+    aiStatus.textContent = "Menganalisis...";
+    aiTyping(true);
+    var sys = AI_MODES[aiMode] || AI_MODES.analisis;
+    var body = {
+      model: model,
+      messages: [{ role: "system", content: sys }].concat(aiMsgs.slice(-12).map(function (m) {
+        return { role: m.role, content: m.content };
+      })),
+      temperature: 0.4
+    };
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + ready.cfg.key },
+      body: JSON.stringify(body)
+    })
+      .then(function (r) {
+        if (!r.ok) return r.text().then(function (t) {
+          throw new Error(r.status === 401 ? "Kunci API tidak sah." : r.status === 429 ? "Had kadar dicapai — cuba sebentar lagi." : "Ralat pembekal (" + r.status + "). " + t.slice(0, 120));
+        });
+        return r.json();
+      })
+      .then(function (data) {
+        var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!content) throw new Error("Jawapan kosong dari pembekal.");
+        aiMsgs.push({ role: "assistant", content: content });
+        aiSaveMsgs();
+        aiTyping(false);
+        aiRefresh();
+        aiStatus.textContent = "";
+      })
+      .catch(function (err) {
+        aiTyping(false);
+        aiMsgs.push({ role: "assistant", content: "Ralat: " + (err && err.message ? err.message : "sambungan gagal.") + "\n\nSemak kunci API, sambungan internet, atau cuba pembekal lain dalam tetapan." });
+        aiSaveMsgs();
+        aiRefresh();
+        aiStatus.textContent = "";
+      })
+      .then(function () {
+        aiBusy = false;
+        aiSend.disabled = false;
+        aiInput.focus();
+      });
+  }
+
+  function openAi(opener) {
+    aiOpener = opener || document.getElementById("aiNavBtn");
+    aiModal.hidden = false;
+    requestAnimationFrame(function () { aiModal.classList.add("is-open"); });
+    var cfg = aiLoadCfg();
+    aiProvider.value = cfg.provider;
+    aiModel.value = cfg.model;
+    aiKey.value = cfg.key;
+    var p = AI_PROVIDERS[cfg.provider];
+    aiModel.placeholder = p.model || "cth. https://api.contoh.com/v1/chat/completions|model";
+    aiKeyLink.href = p.keyUrl || "#";
+    aiKeyLink.textContent = p.keyName;
+    aiMsgs = aiLoadMsgs();
+    aiRefresh();
+    setTimeout(function () { aiInput.focus(); }, 350);
+  }
+  function closeAi() {
+    aiModal.classList.remove("is-open");
+    setTimeout(function () { aiModal.hidden = true; }, 250);
+    if (aiOpener) aiOpener.focus();
+  }
+
+  document.getElementById("aiNavBtn").addEventListener("click", function () {
+    if (document.body.classList.contains("sidebar-open")) setSidebar(false);
+    openAi(document.getElementById("aiNavBtn"));
+  });
+  document.getElementById("aiToolBtn").addEventListener("click", function () {
+    openAi(document.getElementById("aiToolBtn"));
+  });
+  aiClose.addEventListener("click", closeAi);
+  aiModal.querySelector("[data-close-ai]").addEventListener("click", closeAi);
+
+  aiSettingsBtn.addEventListener("click", function () {
+    var open = aiSettings.hidden;
+    aiSettings.hidden = !open;
+    aiSettingsBtn.setAttribute("aria-expanded", String(open));
+  });
+  aiProvider.addEventListener("change", function () {
+    aiSaveCfg();
+    var p = AI_PROVIDERS[aiProvider.value];
+    aiModel.placeholder = p.model || "cth. https://api.contoh.com/v1/chat/completions|model";
+    aiKeyLink.href = p.keyUrl || "#";
+    aiKeyLink.textContent = p.keyName;
+  });
+  aiKey.addEventListener("change", aiSaveCfg);
+  aiModel.addEventListener("change", aiSaveCfg);
+
+  document.querySelectorAll("[data-aimode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-aimode]").forEach(function (b) {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      aiMode = btn.getAttribute("data-aimode");
+    });
+  });
+  document.querySelectorAll("[data-ai-suggest]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      aiInput.value = btn.getAttribute("data-ai-suggest");
+      aiInput.focus();
+      aiInput.style.height = "auto";
+      aiInput.style.height = Math.min(aiInput.scrollHeight, 140) + "px";
+    });
+  });
+
+  aiInput.addEventListener("input", function () {
+    aiInput.style.height = "auto";
+    aiInput.style.height = Math.min(aiInput.scrollHeight, 140) + "px";
+  });
+  aiInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      aiSendMsg();
+    }
+  });
+  aiSend.addEventListener("click", aiSendMsg);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !aiModal.hidden) closeAi();
+  });
+
   routeFromHash();
 })();
