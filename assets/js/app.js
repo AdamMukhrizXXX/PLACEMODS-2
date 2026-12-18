@@ -41,7 +41,7 @@
   scrim.addEventListener("click", function () { setSidebar(false); });
 
   /* ===== Navigasi seksyen ===== */
-  var SECTIONS = ["utama", "launcher", "mods", "panduan", "tentang"];
+  var SECTIONS = ["utama", "launcher", "mods", "panduan", "tentang", "ai"];
 
   function showSection(id) {
     if (SECTIONS.indexOf(id) === -1) id = "utama";
@@ -60,6 +60,11 @@
     if (document.body.classList.contains("sidebar-open")) setSidebar(false);
     if (id === "mods" && !state.loading && resultsEl.children.length === 0) {
       loadTags().then(function () { runSearch(); });
+    }
+    if (id === "ai") {
+      if (aiSettings && !aiSettings.hidden) aiSettingsBtn.setAttribute("aria-expanded", "false");
+      aiRefresh();
+      setTimeout(function () { aiInput.focus(); }, 300);
     }
   }
 
@@ -1051,15 +1056,14 @@
     ringkas: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu, Maksimum 4 ayat, terus kepada inti pati.",
     langkah: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu sebagai langkah demi langkah bernombor yang ringkas dan boleh diikuti oleh pemula."
   };
-  var aiModal = document.getElementById("aiModal");
-  var aiClose = document.getElementById("aiClose");
+  var aiStage = document.getElementById("aiStage");
   var aiSettingsBtn = document.getElementById("aiSettingsBtn");
   var aiSettings = document.getElementById("aiSettings");
   var aiProvider = document.getElementById("aiProvider");
   var aiModel = document.getElementById("aiModel");
   var aiKey = document.getElementById("aiKey");
   var aiKeyLink = document.getElementById("aiKeyLink");
-  var aiChat = document.getElementById("aiChat");
+  var aiChat = document.getElementById("aiStage");
   var aiWelcome = document.getElementById("aiWelcome");
   var aiMessages = document.getElementById("aiMessages");
   var aiInput = document.getElementById("aiInput");
@@ -1211,10 +1215,7 @@
       });
   }
 
-  function openAi(opener) {
-    aiOpener = opener || document.getElementById("aiNavBtn");
-    aiModal.hidden = false;
-    requestAnimationFrame(function () { aiModal.classList.add("is-open"); });
+  function aiSyncSettings() {
     var cfg = aiLoadCfg();
     aiProvider.value = cfg.provider;
     aiModel.value = cfg.model;
@@ -1223,25 +1224,8 @@
     aiModel.placeholder = p.model || "cth. https://api.contoh.com/v1/chat/completions|model";
     aiKeyLink.href = p.keyUrl || "#";
     aiKeyLink.textContent = p.keyName;
-    aiMsgs = aiLoadMsgs();
-    aiRefresh();
-    setTimeout(function () { aiInput.focus(); }, 350);
   }
-  function closeAi() {
-    aiModal.classList.remove("is-open");
-    setTimeout(function () { aiModal.hidden = true; }, 250);
-    if (aiOpener) aiOpener.focus();
-  }
-
-  document.getElementById("aiNavBtn").addEventListener("click", function () {
-    if (document.body.classList.contains("sidebar-open")) setSidebar(false);
-    openAi(document.getElementById("aiNavBtn"));
-  });
-  document.getElementById("aiToolBtn").addEventListener("click", function () {
-    openAi(document.getElementById("aiToolBtn"));
-  });
-  aiClose.addEventListener("click", closeAi);
-  aiModal.querySelector("[data-close-ai]").addEventListener("click", closeAi);
+  aiSyncSettings();
 
   aiSettingsBtn.addEventListener("click", function () {
     var open = aiSettings.hidden;
@@ -1289,10 +1273,6 @@
     }
   });
   aiSend.addEventListener("click", aiSendMsg);
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !aiModal.hidden) closeAi();
-  });
 
   routeFromHash();
 })();

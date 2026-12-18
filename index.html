@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=swap">
 </noscript>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -64,8 +64,8 @@
       <span class="material-symbols-rounded" aria-hidden="true">menu_book</span><span>Panduan</span></a></li>
     <li><a href="#tentang" class="nav-item" data-nav="tentang">
       <span class="material-symbols-rounded" aria-hidden="true">info</span><span>Tentang</span></a></li>
-    <li><button type="button" id="aiNavBtn" class="nav-item nav-btn">
-      <span class="material-symbols-rounded" aria-hidden="true">neurology</span><span>AI Analisis</span></button></li>
+    <li><a href="#ai" class="nav-item" data-nav="ai">
+      <span class="material-symbols-rounded" aria-hidden="true">neurology</span><span>AI Analisis</span></a></li>
   </ul>
   <div class="sidebar-foot">
     <a href="https://modrinth.com" target="_blank" rel="noopener" class="nav-item nav-foot-link">
@@ -281,10 +281,10 @@
         <span class="material-symbols-rounded" aria-hidden="true">swap_vert</span>
         <span id="sortViewLabel">Susun: Relevan · 10</span>
       </button>
-      <button id="aiToolBtn" class="btn btn-tonal" aria-haspopup="dialog" title="AI Analisis Bug & JVM">
+      <a id="aiToolBtn" href="#ai" class="btn btn-tonal" title="AI Analisis Bug & JVM">
         <span class="material-symbols-rounded" aria-hidden="true">neurology</span>
         <span>AI Analisis</span>
-      </button>
+      </a>
     </div>
 
     <div id="activeFilters" class="active-filters" aria-live="polite"></div>
@@ -550,77 +550,95 @@
   </div>
 </div>
 
-<div id="aiModal" class="modal" hidden>
-  <button class="modal-scrim" aria-label="Tutup AI Analisis" data-close-ai></button>
-  <div class="modal-card ai-card" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
-    <header class="modal-head">
-      <h3 id="aiTitle"><span class="material-symbols-rounded" aria-hidden="true">neurology</span>AI Analisis</h3>
-      <div class="head-actions">
-        <button id="aiSettingsBtn" class="icon-btn" aria-label="Tetapan pembekal AI" aria-expanded="false">
-          <span class="material-symbols-rounded" aria-hidden="true">settings</span>
-        </button>
-        <button id="aiClose" class="icon-btn" aria-label="Tutup AI Analisis">
-          <span class="material-symbols-rounded" aria-hidden="true">close</span>
-        </button>
+<section id="ai" class="section ai-page" aria-labelledby="ai-h" hidden>
+  <h2 id="ai-h" class="sr-only">AI Analisis</h2>
+  <div class="ai-top">
+    <div class="ai-brand">
+      <span class="ai-logo-sm material-symbols-rounded" aria-hidden="true">neurology</span>
+      <div>
+        <p class="ai-brand-title">AI Analisis</p>
+        <p class="ai-brand-sub">Pakar bug, JVM &amp; launcher</p>
       </div>
-    </header>
-    <div id="aiSettings" class="ai-settings" hidden>
-      <div class="ai-set-grid">
-        <label class="ai-field"><span>Pembekal AI</span>
-          <select id="aiProvider">
-            <option value="groq">Groq (percuma, pantas)</option>
-            <option value="openrouter">OpenRouter</option>
-            <option value="gemini">Google Gemini</option>
-            <option value="mistral">Mistral AI</option>
-            <option value="cerebras">Cerebras</option>
-            <option value="openai">OpenAI</option>
-            <option value="custom">Custom (OpenAI-compatible)</option>
-          </select>
-        </label>
-        <label class="ai-field"><span>Model</span>
-          <input type="text" id="aiModel" placeholder="cth. llama-3.3-70b-versatile" autocomplete="off">
-        </label>
-        <label class="ai-field ai-field-wide"><span>Kunci API</span>
-          <input type="password" id="aiKey" placeholder="Masukkan kunci API..." autocomplete="off">
-        </label>
-      </div>
-      <p class="ai-key-note">Kunci API disimpan dalam pelayar anda sahaja (localStorage) dan dihantar terus ke pembekal pilihan — tidak melalui server lain. Dapatkan kunci di <a id="aiKeyLink" href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>.</p>
     </div>
-    <div id="aiChat" class="ai-chat">
-      <div id="aiWelcome" class="ai-welcome">
-        <span class="ai-logo material-symbols-rounded" aria-hidden="true">neurology</span>
-        <p class="ai-greet">Hai. Apa yang boleh saya bantu?</p>
-        <p class="ai-sub">Tampal log ralat, crash Minecraft, JVM error atau soalan mod &amp; launcher — saya analisis.</p>
-        <div class="ai-suggest">
-          <button type="button" class="fchip" data-ai-suggest="Analisis crash log Minecraft ini dan berikan punca serta penyelesaian:&#10;&#10;">Analisis crash log</button>
-          <button type="button" class="fchip" data-ai-suggest="Minecraft saya keluar 'Out of Memory' / JVM error. Ini lognya:&#10;&#10;">JVM / Memori</button>
-          <button type="button" class="fchip" data-ai-suggest="Mod saya tidak mahu load di Zalith Launcher. Ini lognya:&#10;&#10;">Mod tidak load</button>
-        </div>
-      </div>
-      <div id="aiMessages" class="ai-messages" hidden></div>
-    </div>
-    <footer class="ai-composer">
-      <div class="ai-chips" role="group" aria-label="Mod jawapan AI">
-        <button type="button" class="fchip is-active" data-aimode="analisis" aria-pressed="true">Analisis</button>
-        <button type="button" class="fchip" data-aimode="ringkas" aria-pressed="false">Ringkas</button>
-        <button type="button" class="fchip" data-aimode="langkah" aria-pressed="false">Langkah</button>
-      </div>
-      <div class="ai-inputrow">
-        <label class="sr-only" for="aiInput">Mesej untuk AI</label>
-        <textarea id="aiInput" rows="1" placeholder="Tampal log ralat atau taip soalan..."></textarea>
-        <button id="aiSend" class="icon-btn ai-send" aria-label="Hantar mesej">
-          <span class="material-symbols-rounded" aria-hidden="true">send</span>
-        </button>
-      </div>
-      <p id="aiStatus" class="ai-status" role="status" aria-live="polite"></p>
-    </footer>
+    <button id="aiSettingsBtn" class="icon-btn" aria-label="Tetapan pembekal AI" aria-expanded="false">
+      <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+    </button>
   </div>
-</div>
+  <div id="aiSettings" class="ai-settings" hidden>
+    <div class="ai-set-grid">
+      <label class="ai-field"><span>Pembekal AI</span>
+        <select id="aiProvider">
+          <option value="groq">Groq (percuma, pantas)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="mistral">Mistral AI</option>
+          <option value="cerebras">Cerebras</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">Custom (OpenAI-compatible)</option>
+        </select>
+      </label>
+      <label class="ai-field"><span>Model</span>
+        <input type="text" id="aiModel" placeholder="cth. llama-3.3-70b-versatile" autocomplete="off">
+      </label>
+      <label class="ai-field ai-field-wide"><span>Kunci API</span>
+        <input type="password" id="aiKey" placeholder="Masukkan kunci API..." autocomplete="off">
+      </label>
+    </div>
+    <p class="ai-key-note">Kunci API disimpan dalam pelayar anda sahaja (localStorage) dan dihantar terus ke pembekal pilihan &mdash; tidak melalui server lain. Dapatkan kunci di <a id="aiKeyLink" href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>.</p>
+  </div>
+  <div id="aiStage" class="ai-stage">
+    <div id="aiWelcome" class="ai-welcome">
+      <div class="ai-hero">
+        <span class="ai-logo material-symbols-rounded" aria-hidden="true">neurology</span>
+        <p class="ai-greet">Hai. <span class="ai-greet-accent">Apa yang boleh saya bantu?</span></p>
+        <p class="ai-sub">Tampal log ralat, crash Minecraft, JVM error atau soalan mod &amp; launcher &mdash; saya analisis.</p>
+      </div>
+      <div class="ai-suggest">
+        <button type="button" class="ai-suggest-card" data-ai-suggest="Analisis crash log Minecraft ini dan berikan punca serta penyelesaian:&#10;&#10;">
+          <span class="material-symbols-rounded" aria-hidden="true">bug_report</span>
+          <span class="ai-suggest-t">Analisis crash log</span>
+          <span class="ai-suggest-d">Punca &amp; penyelesaian</span>
+        </button>
+        <button type="button" class="ai-suggest-card" data-ai-suggest="Minecraft saya keluar 'Out of Memory' / JVM error. Ini lognya:&#10;&#10;">
+          <span class="material-symbols-rounded" aria-hidden="true">memory</span>
+          <span class="ai-suggest-t">JVM / Memori</span>
+          <span class="ai-suggest-d">Out of Memory, flag JVM</span>
+        </button>
+        <button type="button" class="ai-suggest-card" data-ai-suggest="Mod saya tidak mahu load di Zalith Launcher. Ini lognya:&#10;&#10;">
+          <span class="material-symbols-rounded" aria-hidden="true">extension_off</span>
+          <span class="ai-suggest-t">Mod tidak load</span>
+          <span class="ai-suggest-d">Konflik, versi salah</span>
+        </button>
+        <button type="button" class="ai-suggest-card" data-ai-suggest="Launcher saya crash masa buka Minecraft. Ini lognya:&#10;&#10;">
+          <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
+          <span class="ai-suggest-t">Masalah launcher</span>
+          <span class="ai-suggest-d">Zalith, Nux, Cryogenic</span>
+        </button>
+      </div>
+    </div>
+    <div id="aiMessages" class="ai-messages" hidden></div>
+  </div>
+  <footer class="ai-composer">
+    <div class="ai-chips" role="group" aria-label="Mod jawapan AI">
+      <button type="button" class="fchip is-active" data-aimode="analisis" aria-pressed="true">Analisis</button>
+      <button type="button" class="fchip" data-aimode="ringkas" aria-pressed="false">Ringkas</button>
+      <button type="button" class="fchip" data-aimode="langkah" aria-pressed="false">Langkah</button>
+    </div>
+    <div class="ai-inputrow">
+      <label class="sr-only" for="aiInput">Mesej untuk AI</label>
+      <textarea id="aiInput" rows="1" placeholder="Tampal log ralat atau taip soalan..."></textarea>
+      <button id="aiSend" class="icon-btn ai-send" aria-label="Hantar mesej">
+        <span class="material-symbols-rounded" aria-hidden="true">send</span>
+      </button>
+    </div>
+    <p id="aiStatus" class="ai-status" role="status" aria-live="polite"></p>
+  </footer>
+</section>
 
 <footer class="footer">
   <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
 </footer>
 
-<script src="assets/js/app.js?v=20261219c" defer></script>
+<script src="assets/js/app.js?v=20261219d" defer></script>
 </body>
 </html>
