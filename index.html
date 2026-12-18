@@ -28,6 +28,12 @@
       <path d="M0 7 Q 11 0, 22 7 T 44 7 T 66 7 T 88 7 T 110 7 T 132 7 T 154 7 T 176 7 T 198 7 T 220 7 T 242 7 T 264 7 V 14 H 0 Z" fill="currentColor"/>
     </svg>
   </div>
+  <ul id="splashSteps" class="splash-steps">
+    <li data-step="0"><span class="step-ic material-symbols-rounded" aria-hidden="true">wifi</span><span>Menyemak sambungan peranti</span></li>
+    <li data-step="1"><span class="step-ic material-symbols-rounded" aria-hidden="true">network_check</span><span>Auto-detect sambungan internet</span></li>
+    <li data-step="2"><span class="step-ic material-symbols-rounded" aria-hidden="true">widgets</span><span>Menyiapkan antara muka</span></li>
+  </ul>
+  <p id="splashNote" class="splash-note" aria-live="polite"></p>
 </div>
 
 <header class="topbar">
@@ -69,13 +75,14 @@
 
   <section id="utama" class="section is-visible" aria-labelledby="utama-h">
     <div class="hero">
-      <p class="hero-kicker">Untuk pemain Minecraft Java di telefon</p>
-      <h1 id="utama-h" class="hero-title">Satu tempat untuk mod<br>semua launcher anda</h1>
-      <p class="hero-sub">Zalith, Cryogenic, Nux dan lagi. Cari mod terus dari Modrinth, ikut versi permainan dan loader pilihan anda, kemudian pasang dalam launcher kegemaran anda.</p>
-      <div class="hero-actions">
-        <a href="#mods" class="btn btn-filled" data-nav="mods"><span class="material-symbols-rounded" aria-hidden="true">search</span>Cari Mod Sekarang</a>
-        <a href="#launcher" class="btn btn-tonal" data-nav="launcher"><span class="material-symbols-rounded" aria-hidden="true">get_app</span>Pilih Launcher</a>
-      </div>
+      <h1 id="utama-h" class="hero-title">Mod Minecraft<br>untuk launcher Android</h1>
+      <p class="hero-sub">Cari, tapis dan muat turun mod terus di sini, kemudian pasang dalam Zalith, Cryogenic, Nux dan lagi.</p>
+      <form id="homeSearch" class="home-search" role="search">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <label class="sr-only" for="homeQuery">Cari mod</label>
+        <input type="search" id="homeQuery" placeholder="Cari mod, modpack, shader..." autocomplete="off">
+        <button type="submit" class="btn btn-filled">Cari</button>
+      </form>
       <ul class="hero-chips" aria-label="Launcher yang disokong">
         <li class="chip chip-tonal">Zalith Launcher 2</li>
         <li class="chip chip-tonal">ZL2 Plus</li>
@@ -83,6 +90,17 @@
         <li class="chip chip-tonal">Cryogenic</li>
         <li class="chip chip-tonal">Nux Launcher 2</li>
       </ul>
+    </div>
+
+    <div class="hot-section">
+      <div class="hot-head">
+        <h2 class="hot-title"><span class="material-symbols-rounded" aria-hidden="true">local_fire_department</span>Mod Terhangat</h2>
+        <div class="hot-nav">
+          <button id="hotPrev" class="icon-btn" aria-label="Tatal ke kiri"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+          <button id="hotNext" class="icon-btn" aria-label="Tatal ke kanan"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </div>
+      <div id="hotTrack" class="hot-track" aria-live="polite"></div>
     </div>
 
     <div class="home-grid">
@@ -125,7 +143,7 @@
           <div><dt>Projek</dt><dd>github.com/ZalithLauncher</dd></div>
         </dl>
         <div class="launcher-actions">
-          <a href="https://github.com/ZalithLauncher/ZalithLauncher2/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher2/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="ZalithLauncher/ZalithLauncher2">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
           <a href="https://github.com/ZalithLauncher/ZalithLauncher2" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
         </div>
       </article>
@@ -138,7 +156,7 @@
         <h3>Zalith Launcher 2 Plus</h3>
         <p>Variasi ZL2 dengan penambahan prestasi dan pembaikan fungsi, dibangunkan oleh komuniti.</p>
         <div class="launcher-actions">
-          <a href="https://github.com/Star1xr/ZalithLauncher2Plus/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/Star1xr/ZalithLauncher2Plus/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="Star1xr/ZalithLauncher2Plus">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
           <a href="https://github.com/Star1xr/ZalithLauncher2Plus" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
         </div>
       </article>
@@ -151,7 +169,7 @@
         <h3>Cryogenic Launcher</h3>
         <p>Launcher berasaskan Zalith Launcher 2 dengan antara muka yang lebih moden dan ciri tambahan.</p>
         <div class="launcher-actions">
-          <a href="https://github.com/RussoViller/Cryogenic-Launcher/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/RussoViller/Cryogenic-Launcher/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="RussoViller/Cryogenic-Launcher">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
           <a href="https://github.com/RussoViller/Cryogenic-Launcher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
         </div>
       </article>
@@ -177,8 +195,47 @@
         <h3>Zalith Launcher 1</h3>
         <p>Versi asal Zalith. Projek ini sudah diarkibkan oleh pembangunnya, jadi tiada kemas kini baharu. Digantikan oleh Zalith Launcher 2.</p>
         <div class="launcher-actions">
-          <a href="https://github.com/ZalithLauncher/ZalithLauncher/releases" target="_blank" rel="noopener" class="btn btn-tonal">Release Lama<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher/releases" target="_blank" rel="noopener" class="btn btn-tonal" data-gh-release="ZalithLauncher/ZalithLauncher">Release Lama<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
           <a href="https://github.com/ZalithLauncher/ZalithLauncher" target="_blank" rel="noopener" class="btn btn-text">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <img class="launcher-icon" src="assets/img/zeryth.png" alt="Logo Zeryth Launcher" width="512" height="512">
+        <h3>Zeryth Launcher</h3>
+        <p>Variasi komuniti berasaskan Zalith Launcher 2 dengan pembaharuan tersendiri.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/ZerythLauncher/Zeryth-Launcher/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="ZerythLauncher/Zeryth-Launcher">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/ZerythLauncher/Zeryth-Launcher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <img class="launcher-icon" src="assets/img/zalith2plus.png" alt="Logo Zalith Launcher 2 Offline" width="512" height="512">
+        <h3>ZL2 Offline</h3>
+        <p>Fork ZL2 yang memfokuskan sokongan akaun luar talian (offline) tanpa akaun Microsoft.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/maulana-id/ZalithLauncher2_Offline/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="maulana-id/ZalithLauncher2_Offline">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/maulana-id/ZalithLauncher2_Offline" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <img class="launcher-icon" src="assets/img/furymc.png" alt="Logo FuryMC Launcher" width="512" height="512">
+        <h3>FuryMC Launcher</h3>
+        <p>Launcher Android ringkas berasaskan ZL2 untuk pengalaman main yang terus.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/FuryMCLauncher/FuryMCLauncher/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="FuryMCLauncher/FuryMCLauncher">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/FuryMCLauncher/FuryMCLauncher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
         </div>
       </article>
 
@@ -328,6 +385,13 @@
     <div class="modal-body">
       <fieldset class="filter-group">
         <legend><span class="material-symbols-rounded" aria-hidden="true">videogame_asset</span>Versi Minecraft</legend>
+        <div class="type-chips" role="group" aria-label="Jenis versi">
+          <button class="fchip tchip is-active" data-vtype="semua" aria-pressed="true">Semua</button>
+          <button class="fchip tchip" data-vtype="release" aria-pressed="false">Release</button>
+          <button class="fchip tchip" data-vtype="beta" aria-pressed="false">Beta</button>
+          <button class="fchip tchip" data-vtype="snapshot" aria-pressed="false">Snapshot</button>
+          <button class="fchip tchip" data-vtype="alpha" aria-pressed="false">Alpha</button>
+        </div>
         <label class="sr-only" for="verSearch">Cari versi</label>
         <input type="search" id="verSearch" placeholder="Cari versi, cth. 1.21..." autocomplete="off">
         <div id="verChips" class="chip-cloud" role="group" aria-label="Pilih versi"></div>
@@ -357,6 +421,21 @@
       <button id="clearFilters" class="btn btn-text">Kosongkan Semua</button>
       <button id="modalDone" class="btn btn-filled">Selesai</button>
     </footer>
+  </div>
+</div>
+
+<div id="versionsModal" class="modal" hidden>
+  <button class="modal-scrim" aria-label="Tutup senarai versi" data-close-versions></button>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="versionsTitle">
+    <header class="modal-head">
+      <h3 id="versionsTitle"><span class="material-symbols-rounded" aria-hidden="true">history</span><span id="versionsName">Semua Versi</span></h3>
+      <button id="versionsClose" class="icon-btn" aria-label="Tutup senarai versi">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="modal-body">
+      <div id="versionsList" class="versions-list"></div>
+    </div>
   </div>
 </div>
 

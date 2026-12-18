@@ -127,7 +127,7 @@
 
   var state = {
     query: "", type: "mod", sort: "relevance", limit: 10, page: 1, total: 0,
-    loading: false, seq: 0,
+    loading: false, seq: 0, versionType: "semua",
     filters: { versions: [], loaders: [], categories: [], env: [], license: "" }
   };
 
@@ -195,6 +195,7 @@
     var q = (verSearch.value || "").trim().toLowerCase();
 
     verChips.innerHTML = tags.versions
+      .filter(function (v) { return state.versionType === "semua" || v.version_type === state.versionType; })
       .filter(function (v) { return !q || v.version.toLowerCase().indexOf(q) !== -1; })
       .slice(0, 120)
       .map(function (v) {
@@ -316,6 +317,18 @@
     clearTimeout(fetchTimer);
     fetchTimer = setTimeout(renderFilterOptions, 200);
   });
+  document.querySelectorAll(".tchip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".tchip").forEach(function (b) {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      state.versionType = btn.getAttribute("data-vtype");
+      renderFilterOptions();
+    });
+  });
 
   /* ===== Jenis, susun, paparan ===== */
   document.querySelectorAll(".mod-tab").forEach(function (tab) {
@@ -406,6 +419,10 @@
       + '<span class="stat"><span class="material-symbols-rounded" aria-hidden="true">download</span>' + fmtCount(hit.downloads) + "</span>"
       + '<span class="stat"><span class="material-symbols-rounded" aria-hidden="true">favorite</span>' + fmtCount(hit.follows) + "</span>"
       + '<span class="mod-date">' + esc(fmtDate(hit.date_modified)) + "</span>"
+      + '<div class="mod-btns">'
+      + '<button class="btn btn-filled btn-sm" data-dl="' + esc(hit.slug) + '"><span class="material-symbols-rounded" aria-hidden="true">download</span>Muat Turun</button>'
+      + '<button class="btn btn-tonal btn-sm" data-versions="' + esc(hit.slug) + '" data-name="' + esc(hit.title) + '">Versi</button>'
+      + "</div>"
       + "</div>"
       + "</article>";
   }
@@ -474,15 +491,221 @@
   });
   pageNext.addEventListener("click", function () { state.page++; runSearch(); });
 
-  /* ===== Splash (bebas dari event load, dengan fallback keras) ===== */
+  /* ===== Muat turun terus + senarai semua versi mod ===== */
+  var PROJECT = "https://api.modrinth.com/v2/project/";
+  var versionsModal = document.getElementById("versionsModal");
+  var versionsClose = document.getElementById("versionsClose");
+
+  function pickFile(ver) {
+    var files = ver.files || [];
+    return files.filter(function (f) { return f.primary; })[0] || files[0];
+  }
+
+  function downloadMod(slug, btn) {
+    var old = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "...";
+    fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (list) {
+        var latest = list && list[0];
+        var file = latest && pickFile(latest);
+        if (!file) throw new Error("tiada fail");
+        var a = document.createElement("a");
+        a.href = file.url;
+        a.download = file.filename || "";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        btn.textContent = "Dimuat turun";
+        setTimeout(function () { btn.innerHTML = old; btn.disabled = false; }, 1600);
+      })
+      .catch(function () {
+        btn.textContent = "Gagal";
+        setTimeout(function () { btn.innerHTML = old; btn.disabled = false; }, 1600);
+      });
+  }
+
+  function versionRow(v) {
+    var file = pickFile(v);
+    var size = file && file.size ? (file.size / 1048576).toFixed(1) + " MB" : "";
+    var loaders = (v.loaders || []).join(", ");
+    var gvs = (v.game_versions || []).slice(0, 3).join(", ")
+      + ((v.game_versions || []).length > 3 ? " +" + (v.game_versions.length - 3) : "");
+    return '<div class="ver-row">'
+      + '<div class="ver-info"><strong>' + esc(v.version_number) + "</strong>"
+      + ' <span class="mod-tag vtype-' + esc(v.version_type) + '">' + esc(v.version_type) + "</span>"
+      + "<p>" + esc(loaders) + (loaders ? " | " : "") + esc(gvs) + " | " + esc(fmtDate(v.date_published)) + (size ? " | " + esc(size) : "") + "</p></div>"
+      + (file ? '<a class="btn btn-tonal btn-sm" href="' + esc(file.url) + '" download target="_blank" rel="noopener">Muat Turun</a>' : "")
+      + "</div>";
+  }
+
+  function openVersions(slug, name) {
+    document.getElementById("versionsName").textContent = name || "Semua Versi";
+    versionsModal.hidden = false;
+    requestAnimationFrame(function () { versionsModal.classList.add("is-open"); });
+    versionsClose.focus();
+    var list = document.getElementById("versionsList");
+    list.innerHTML = '<p class="chip-empty">Memuatkan senarai versi...</p>';
+    fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (vers) {
+        list.innerHTML = (vers || []).map(versionRow).join("") || '<p class="chip-empty">Tiada versi diterbitkan.</p>';
+      })
+      .catch(function () {
+        list.innerHTML = '<p class="chip-empty">Gagal memuatkan versi. Semak sambungan internet anda.</p>';
+      });
+  }
+
+  function closeVersions() {
+    versionsModal.classList.remove("is-open");
+    setTimeout(function () { versionsModal.hidden = true; }, 250);
+  }
+  versionsClose.addEventListener("click", closeVersions);
+  versionsModal.querySelector("[data-close-versions]").addEventListener("click", closeVersions);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !versionsModal.hidden) closeVersions();
+  });
+
+  resultsEl.addEventListener("click", function (e) {
+    var dl = e.target.closest("[data-dl]");
+    if (dl) { downloadMod(dl.getAttribute("data-dl"), dl); return; }
+    var vb = e.target.closest("[data-versions]");
+    if (vb) openVersions(vb.getAttribute("data-versions"), vb.getAttribute("data-name"));
+  });
+
+  /* ===== Muat turun terus launcher dari GitHub releases ===== */
+  function loadGitHubReleases() {
+    document.querySelectorAll("[data-gh-release]").forEach(function (el) {
+      var repo = el.getAttribute("data-gh-release");
+      fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (rel) {
+          var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
+          if (!apks.length) return;
+          var pick = apks.filter(function (a) { return /universal/i.test(a.name); })[0]
+            || apks.filter(function (a) { return !/arm|x86/i.test(a.name); })[0]
+            || apks.filter(function (a) { return /arm64-v8a/i.test(a.name); })[0]
+            || apks.sort(function (a, b) { return b.size - a.size; })[0];
+          el.href = pick.browser_download_url;
+          var tag = document.createElement("span");
+          tag.className = "dl-tag";
+          tag.textContent = rel.tag_name;
+          el.appendChild(tag);
+        })
+        .catch(function () { /* kekal pautan halaman releases */ });
+    });
+  }
+
+  /* ===== Halaman utama gaya Modrinth: carian + Mod Terhangat ===== */
+  var hotTrack = document.getElementById("hotTrack");
+
+  function hotCard(hit) {
+    var icon = hit.icon_url
+      ? '<img src="' + esc(hit.icon_url) + '" alt="" width="72" height="72" loading="lazy">'
+      : '<span class="hot-icon-blank material-symbols-rounded" aria-hidden="true">category</span>';
+    return '<a class="hot-card" href="https://modrinth.com/mod/' + esc(hit.slug) + '" target="_blank" rel="noopener">'
+      + icon
+      + "<h3>" + esc(hit.title) + "</h3>"
+      + "<p>" + esc(hit.author) + "</p>"
+      + '<div class="hot-stats">'
+      + '<span><span class="material-symbols-rounded" aria-hidden="true">download</span>' + fmtCount(hit.downloads) + "</span>"
+      + '<span><span class="material-symbols-rounded" aria-hidden="true">favorite</span>' + fmtCount(hit.follows) + "</span>"
+      + "</div></a>";
+  }
+
+  function loadHot() {
+    var facets = encodeURIComponent('[["project_type:mod"]]');
+    fetch(API + "?limit=12&index=follows&facets=" + facets, { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (data) {
+        hotTrack.innerHTML = (data.hits || []).map(hotCard).join("");
+      })
+      .catch(function () {
+        hotTrack.innerHTML = '<p class="chip-empty">Tiada sambungan internet. Mod Terhangat akan dipaparkan bila sambungan kembali.</p>';
+      });
+  }
+
+  document.getElementById("hotPrev").addEventListener("click", function () {
+    hotTrack.scrollBy({ left: -hotTrack.clientWidth * 0.8, behavior: "smooth" });
+  });
+  document.getElementById("hotNext").addEventListener("click", function () {
+    hotTrack.scrollBy({ left: hotTrack.clientWidth * 0.8, behavior: "smooth" });
+  });
+
+  document.getElementById("homeSearch").addEventListener("submit", function (e) {
+    e.preventDefault();
+    state.query = document.getElementById("homeQuery").value.trim();
+    queryInput.value = state.query;
+    if (window.location.hash === "#mods") runSearch();
+    else window.location.hash = "mods";
+  });
+
+  loadHot();
+  loadGitHubReleases();
+
+  /* ===== Splash: langkah loading Material You + auto-detect internet ===== */
+  var stepEls = document.querySelectorAll("#splashSteps li");
+  var splashNote = document.getElementById("splashNote");
+  var splashDone = false;
+
+  function wait(ms) {
+    return new Promise(function (res) { setTimeout(res, ms); });
+  }
+
+  function setStep(i, st) {
+    var li = stepEls[i];
+    if (!li) return;
+    var ic = li.querySelector(".step-ic");
+    li.classList.remove("is-checking", "is-ok", "is-fail");
+    if (st === "checking") { li.classList.add("is-checking"); ic.textContent = "progress_activity"; }
+    else if (st === "ok") { li.classList.add("is-ok"); ic.textContent = "check_circle"; }
+    else if (st === "fail") { li.classList.add("is-fail"); ic.textContent = "error"; }
+  }
+
   function hideSplash() {
     if (!splash.parentNode) return;
     splash.classList.add("is-hidden");
     setTimeout(function () { if (splash.parentNode) splash.remove(); }, 500);
   }
-  if (document.readyState !== "loading") setTimeout(hideSplash, 400);
-  else document.addEventListener("DOMContentLoaded", function () { setTimeout(hideSplash, 400); });
-  setTimeout(hideSplash, 3000);
+
+  function finishSplash() {
+    if (splashDone) return;
+    splashDone = true;
+    hideSplash();
+  }
+
+  function runSplash() {
+    setStep(0, "checking");
+    wait(350).then(function () {
+      var deviceOnline = navigator.onLine;
+      setStep(0, deviceOnline ? "ok" : "fail");
+      setStep(1, "checking");
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 4500);
+      return fetch(TAG + "game_version", { signal: ctrl.signal, headers: { Accept: "application/json" } })
+        .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : Promise.reject(); })
+        .then(function (list) {
+          if (list && list.length) { tags.versions = list; }
+          setStep(1, "ok");
+          splashNote.textContent = "Internet disambung. Modrinth sedia.";
+        })
+        .catch(function () {
+          setStep(1, "fail");
+          splashNote.textContent = "Internet tidak dikesan. Carian mod mungkin tidak berfungsi.";
+        });
+    }).then(function () {
+      setStep(2, "checking");
+      return wait(300);
+    }).then(function () {
+      setStep(2, "ok");
+      return wait(350);
+    }).then(finishSplash);
+  }
+
+  if (document.readyState !== "loading") setTimeout(runSplash, 200);
+  else document.addEventListener("DOMContentLoaded", function () { setTimeout(runSplash, 200); });
+  setTimeout(finishSplash, 7000);
 
   routeFromHash();
 })();
