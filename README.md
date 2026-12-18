@@ -43,4 +43,5 @@ Laman statik, dihoskan melalui GitHub Pages pada branch `main`.
 
 - Data mod: [Modrinth API](https://docs.modrinth.com/)
 - Inspirasikan animasi menu: [ReactBits](https://reactbits.dev)
+- Ikon launcher: diambil dari repo rasmi setiap launcher (`assets/img/`), kecuali logo Nux Launcher 2 yang dibekalkan pemilik laman
 - Semua launcher dan mod adalah hak milik pembangun masing-masing. Projek ini tidak berafiliasi dengan Mojang Studios.
