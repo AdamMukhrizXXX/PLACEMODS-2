@@ -275,26 +275,14 @@
         <span class="material-symbols-rounded" aria-hidden="true">tune</span>Penapis
         <span id="filterCount" class="filter-count" hidden></span>
       </button>
-      <label class="toolbar-select">
-        <span>Susun</span>
-        <select id="modSort">
-          <option value="relevance">Relevan</option>
-          <option value="downloads">Muat turun</option>
-          <option value="follows">Ikutan</option>
-          <option value="newest">Terbaharu</option>
-          <option value="updated">Dikemas kini</option>
-        </select>
-      </label>
-      <label class="toolbar-select">
-        <span>Paparan</span>
-        <select id="modLimit">
-          <option value="6">6</option>
-          <option value="10" selected>10</option>
-          <option value="20">20</option>
-          <option value="50">50</option>
-          <option value="100">100</option>
-        </select>
-      </label>
+      <button id="sortBtn" class="btn btn-tonal" aria-haspopup="dialog">
+        <span class="material-symbols-rounded" aria-hidden="true">swap_vert</span>
+        <span id="sortLabel">Susun: Relevan</span>
+      </button>
+      <button id="viewBtn" class="btn btn-tonal" aria-haspopup="dialog">
+        <span class="material-symbols-rounded" aria-hidden="true">format_list_numbered</span>
+        <span id="viewLabel">Paparan: 10</span>
+      </button>
     </div>
 
     <div id="activeFilters" class="active-filters" aria-live="polite"></div>
@@ -469,6 +457,60 @@
         <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Kosongkan
       </button>
       <button id="modalDone" class="btn btn-filled">Selesai</button>
+    </footer>
+  </div>
+</div>
+
+<div id="sortViewModal" class="modal" hidden>
+  <button class="modal-scrim" aria-label="Tutup susun dan paparan" data-close-sv></button>
+  <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="svTitle">
+    <header class="modal-head">
+      <h3 id="svTitle"><span class="material-symbols-rounded" aria-hidden="true">swap_vert</span>Susun &amp; Paparan</h3>
+      <button id="svClose" class="icon-btn" aria-label="Tutup susun dan paparan">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="modal-body">
+      <section class="fgroup">
+        <div class="fgroup-head">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">swap_vert</span>
+          <span class="fgroup-title">Susun Mengikut</span>
+        </div>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div id="sortChips" class="chip-cloud" role="group" aria-label="Pilih susunan">
+              <button class="fchip" data-sort="relevance" aria-pressed="true">Relevan</button>
+              <button class="fchip" data-sort="downloads" aria-pressed="false">Muat turun</button>
+              <button class="fchip" data-sort="follows" aria-pressed="false">Ikutan</button>
+              <button class="fchip" data-sort="newest" aria-pressed="false">Terbaharu</button>
+              <button class="fchip" data-sort="updated" aria-pressed="false">Dikemas kini</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="fgroup">
+        <div class="fgroup-head">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">format_list_numbered</span>
+          <span class="fgroup-title">Bilangan Setiap Paparan</span>
+        </div>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div id="limitChips" class="chip-cloud" role="group" aria-label="Pilih bilangan paparan">
+              <button class="fchip" data-limit="6" aria-pressed="false">6</button>
+              <button class="fchip" data-limit="10" aria-pressed="true">10</button>
+              <button class="fchip" data-limit="20" aria-pressed="false">20</button>
+              <button class="fchip" data-limit="50" aria-pressed="false">50</button>
+              <button class="fchip" data-limit="100" aria-pressed="false">100</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="modal-foot">
+      <button id="svReset" class="btn btn-text">
+        <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Set Semula
+      </button>
+      <button id="svDone" class="btn btn-filled">Selesai</button>
     </footer>
   </div>
 </div>
