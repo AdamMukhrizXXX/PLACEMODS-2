@@ -770,6 +770,9 @@ main {
   opacity: 0;
   transition: opacity 0.25s var(--ease-emphasized);
 }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .modal-scrim { background: rgba(0, 0, 0, 0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
 .modal.is-open .modal-scrim { opacity: 1; }
 .modal-card {
   position: relative;
@@ -783,6 +786,14 @@ main {
   transform: scale(0.85) translateY(24px);
   opacity: 0;
   transition: transform 0.35s var(--ease-spring), opacity 0.25s var(--ease-emphasized);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .modal-card {
+    background: color-mix(in srgb, var(--surface-container-high) 76%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    backdrop-filter: blur(28px) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+  }
 }
 .modal.is-open .modal-card { transform: scale(1) translateY(0); opacity: 1; }
 .modal-head {
@@ -803,6 +814,8 @@ main {
 }
 .modal-body {
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 4px 24px 12px;
   display: flex;
   flex-direction: column;
@@ -812,6 +825,7 @@ main {
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-l);
   overflow: hidden;
+  flex-shrink: 0;
   background: var(--surface-container);
   transition: border-color 0.2s var(--ease-emphasized);
 }
@@ -821,12 +835,9 @@ main {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 12px 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
+  padding: 10px 6px 10px 14px;
   color: var(--on-surface);
-  font-family: inherit;
+  user-select: none;
 }
 .fgroup-head:active .fgroup-title { opacity: 0.7; }
 .fgroup-ic { font-size: 20px; color: var(--tertiary); }
@@ -851,6 +862,21 @@ main {
   padding: 0 7px;
   animation: nav-pop 0.3s var(--ease-spring);
 }
+.fgroup-chevbtn {
+  border: none;
+  background: transparent;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+  transition: background 0.2s var(--ease-emphasized);
+}
+.fgroup-chevbtn:hover { background: var(--surface-container-highest); }
+.fgroup-chevbtn:active { background: var(--surface-container-highest); transform: scale(0.92); }
 .fgroup-chev {
   font-size: 22px;
   color: var(--on-surface-variant);
@@ -865,11 +891,12 @@ main {
 .fgroup.is-closed .fgroup-body { grid-template-rows: 0fr; }
 .fgroup-body > * { min-height: 0; overflow: hidden; }
 .fgroup-pad {
-  padding: 2px 14px 14px;
+  padding: 0 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+.fgroup-pad > :last-child { margin-bottom: 14px; }
 .cat-groups {
   display: flex;
   flex-direction: column;
@@ -1198,11 +1225,22 @@ main {
   .modal { padding: 0; align-items: flex-end; }
   .modal-card {
     width: 100%;
-    max-height: 88vh;
+    max-height: 92vh;
+    max-height: 92dvh;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     transform: translateY(60px);
   }
   .modal.is-open .modal-card { transform: translateY(0); }
+  .modal-body {
+    padding: 4px 16px 12px;
+    overscroll-behavior: contain;
+  }
+  .modal-body .chip-cloud,
+  .modal-body .cat-groups { max-height: none; overflow: visible; }
+  .modal-head { padding: 14px 16px 8px 20px; }
+  .modal-foot {
+    padding: 12px 16px max(18px, env(safe-area-inset-bottom)) 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
