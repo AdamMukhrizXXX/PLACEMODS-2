@@ -383,42 +383,96 @@
       </button>
     </header>
     <div class="modal-body">
-      <fieldset class="filter-group">
-        <legend><span class="material-symbols-rounded" aria-hidden="true">videogame_asset</span>Versi Minecraft</legend>
-        <div class="type-chips" role="group" aria-label="Jenis versi">
-          <button class="fchip tchip is-active" data-vtype="semua" aria-pressed="true">Semua</button>
-          <button class="fchip tchip" data-vtype="release" aria-pressed="false">Release</button>
-          <button class="fchip tchip" data-vtype="beta" aria-pressed="false">Beta</button>
-          <button class="fchip tchip" data-vtype="snapshot" aria-pressed="false">Snapshot</button>
-          <button class="fchip tchip" data-vtype="alpha" aria-pressed="false">Alpha</button>
+      <section class="fgroup">
+        <button type="button" class="fgroup-head" data-fgroup-toggle aria-expanded="true">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">videogame_asset</span>
+          <span class="fgroup-title">Versi Minecraft</span>
+          <span class="fgroup-count" id="cntVersi" hidden>0</span>
+          <span class="fgroup-chev material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div class="type-chips" role="group" aria-label="Jenis versi">
+              <button class="fchip tchip is-active" data-vtype="semua" aria-pressed="true">Semua</button>
+              <button class="fchip tchip" data-vtype="release" aria-pressed="false">Release</button>
+              <button class="fchip tchip" data-vtype="beta" aria-pressed="false">Beta</button>
+              <button class="fchip tchip" data-vtype="snapshot" aria-pressed="false">Snapshot</button>
+              <button class="fchip tchip" data-vtype="alpha" aria-pressed="false">Alpha</button>
+            </div>
+            <label class="sr-only" for="verSearch">Cari versi</label>
+            <input type="search" id="verSearch" placeholder="Cari versi, cth. 1.21..." autocomplete="off">
+            <div id="verChips" class="chip-cloud" role="group" aria-label="Pilih versi"></div>
+          </div>
         </div>
-        <label class="sr-only" for="verSearch">Cari versi</label>
-        <input type="search" id="verSearch" placeholder="Cari versi, cth. 1.21..." autocomplete="off">
-        <div id="verChips" class="chip-cloud" role="group" aria-label="Pilih versi"></div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><span class="material-symbols-rounded" aria-hidden="true">handyman</span>Loader</legend>
-        <div id="loaderChips" class="chip-cloud" role="group" aria-label="Pilih loader"></div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><span class="material-symbols-rounded" aria-hidden="true">category</span>Kategori</legend>
-        <div id="catChips" class="chip-cloud" role="group" aria-label="Pilih kategori"></div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><span class="material-symbols-rounded" aria-hidden="true">devices</span>Persekitaran</legend>
-        <div id="envChips" class="chip-cloud" role="group" aria-label="Pilih persekitaran">
-          <button class="fchip" data-env="client" aria-pressed="false">Pelanggan</button>
-          <button class="fchip" data-env="server" aria-pressed="false">Pelayan</button>
+      </section>
+
+      <section class="fgroup">
+        <button type="button" class="fgroup-head" data-fgroup-toggle aria-expanded="true">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">handyman</span>
+          <span class="fgroup-title">Loader</span>
+          <span class="fgroup-count" id="cntLoader" hidden>0</span>
+          <span class="fgroup-chev material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div id="loaderChips" class="chip-cloud" role="group" aria-label="Pilih loader"></div>
+          </div>
         </div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><span class="material-symbols-rounded" aria-hidden="true">gavel</span>Lesen</legend>
-        <label class="sr-only" for="licSelect">Pilih lesen</label>
-        <select id="licSelect"><option value="">Semua lesen</option></select>
-      </fieldset>
+      </section>
+
+      <section class="fgroup">
+        <button type="button" class="fgroup-head" data-fgroup-toggle aria-expanded="true">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">category</span>
+          <span class="fgroup-title">Kategori</span>
+          <span class="fgroup-count" id="cntCat" hidden>0</span>
+          <span class="fgroup-chev material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div id="catChips" class="cat-groups" role="group" aria-label="Pilih kategori"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="fgroup">
+        <button type="button" class="fgroup-head" data-fgroup-toggle aria-expanded="true">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">devices</span>
+          <span class="fgroup-title">Persekitaran</span>
+          <span class="fgroup-count" id="cntEnv" hidden>0</span>
+          <span class="fgroup-chev material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div id="envChips" class="chip-cloud" role="group" aria-label="Pilih persekitaran">
+              <button class="fchip" data-env="client" aria-pressed="false">Pelanggan</button>
+              <button class="fchip" data-env="server" aria-pressed="false">Pelayan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="fgroup">
+        <button type="button" class="fgroup-head" data-fgroup-toggle aria-expanded="true">
+          <span class="fgroup-ic material-symbols-rounded" aria-hidden="true">gavel</span>
+          <span class="fgroup-title">Lesen</span>
+          <span class="fgroup-count" id="cntLic" hidden>0</span>
+          <span class="fgroup-chev material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
+        <div class="fgroup-body">
+          <div class="fgroup-pad">
+            <div class="select-wrap">
+              <label class="sr-only" for="licSelect">Pilih lesen</label>
+              <select id="licSelect"><option value="">Semua lesen</option></select>
+              <span class="material-symbols-rounded select-chev" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
     <footer class="modal-foot">
-      <button id="clearFilters" class="btn btn-text">Kosongkan Semua</button>
+      <button id="clearFilters" class="btn btn-text">
+        <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Kosongkan
+      </button>
       <button id="modalDone" class="btn btn-filled">Selesai</button>
     </footer>
   </div>
