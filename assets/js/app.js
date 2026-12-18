@@ -81,15 +81,52 @@
   }, { passive: true });
 
   /* ===== Data penapis langsung dari API Modrinth ===== */
+  var CACHE_PREFIX = "pm2-";
+  var MIN = 60000, HOUR = 3600000, DAY = 86400000;
+
+  function readCache(key) {
+    try {
+      var raw = localStorage.getItem(CACHE_PREFIX + key);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.data) return null;
+      return { t: obj.t || 0, data: obj.data };
+    } catch (e) { return null; }
+  }
+  function writeCache(key, data) {
+    try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
+  }
+  function cachedFetch(url, key, ttl, swr) {
+    var cached = readCache(key);
+    if (cached && Date.now() - cached.t < ttl) return Promise.resolve(cached.data);
+    if (cached && swr) {
+      fetch(url, { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (data) { writeCache(key, data); })
+        .catch(function () {});
+      return Promise.resolve(cached.data);
+    }
+    return fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) { writeCache(key, data); return data; })
+      .catch(function (err) {
+        if (cached) return cached.data;
+        throw err;
+      });
+  }
+
   var tags = { versions: [], loaders: [], categories: [], licenses: [], loaded: false, promise: null };
 
   function loadTags() {
     if (tags.loaded || tags.promise) return tags.promise || Promise.resolve();
     tags.promise = Promise.all([
-      fetch(TAG + "game_version").then(function (r) { return r.json(); }),
-      fetch(TAG + "loader").then(function (r) { return r.json(); }),
-      fetch(TAG + "category").then(function (r) { return r.json(); }),
-      fetch(TAG + "license").then(function (r) { return r.json(); })
+      cachedFetch(TAG + "game_version", "tag-game_version", DAY),
+      cachedFetch(TAG + "loader", "tag-loader", DAY),
+      cachedFetch(TAG + "category", "tag-category", DAY),
+      cachedFetch(TAG + "license", "tag-license", DAY)
     ]).then(function (res) {
       tags.versions = res[0] || [];
       tags.loaders = res[1] || [];
@@ -97,6 +134,8 @@
       tags.licenses = res[3] || [];
       tags.loaded = true;
       renderFilterOptions();
+    }).catch(function () {
+      tags.promise = null;
     });
     return tags.promise;
   }
@@ -610,22 +649,45 @@
     return files.filter(function (f) { return f.primary; })[0] || files[0];
   }
 
+  function saveBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename || "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+  function saveDirect(file) {
+    var a = document.createElement("a");
+    a.href = file.url;
+    a.download = file.filename || "";
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   function downloadMod(slug, btn) {
     var old = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "...";
-    fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    cachedFetch(PROJECT + slug + "/version", "ver-" + slug, 5 * MIN)
       .then(function (list) {
         var latest = list && list[0];
         var file = latest && pickFile(latest);
         if (!file) throw new Error("tiada fail");
-        var a = document.createElement("a");
-        a.href = file.url;
-        a.download = file.filename || "";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        return fetch(file.url)
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.blob();
+          })
+          .then(function (blob) { saveBlob(blob, file.filename); })
+          .catch(function () { saveDirect(file); });
+      })
+      .then(function () {
         btn.textContent = "Dimuat turun";
         setTimeout(function () { btn.innerHTML = old; btn.disabled = false; }, 1600);
       })
@@ -732,8 +794,7 @@
     document.getElementById("verLoaderChips").innerHTML = "";
     document.getElementById("verPager").hidden = true;
     verListEl.innerHTML = '<p class="chip-empty ver-loading"><span class="ver-spinner" aria-hidden="true"></span>Memuatkan senarai versi...</p>';
-    fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    cachedFetch(PROJECT + slug + "/version", "ver-" + slug, 5 * MIN)
       .then(function (vers) {
         verAll = vers || [];
         renderVerLoaders();
@@ -803,25 +864,55 @@
   });
 
   /* ===== Muat turun terus launcher dari GitHub releases ===== */
-  function loadGitHubReleases() {
+  function ghApply(map) {
     document.querySelectorAll("[data-gh-release]").forEach(function (el) {
       var repo = el.getAttribute("data-gh-release");
-      fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      var rel = map && map[repo];
+      if (!rel) return;
+      var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
+      if (!apks.length) return;
+      var pick = apks.filter(function (a) { return /universal/i.test(a.name); })[0]
+        || apks.filter(function (a) { return !/arm|x86/i.test(a.name); })[0]
+        || apks.filter(function (a) { return /arm64-v8a/i.test(a.name); })[0]
+        || apks.sort(function (a, b) { return b.size - a.size; })[0];
+      el.href = pick.browser_download_url;
+      var existing = el.querySelector(".dl-tag");
+      if (existing) existing.remove();
+      var tag = document.createElement("span");
+      tag.className = "dl-tag";
+      tag.textContent = rel.tag_name || "";
+      el.appendChild(tag);
+    });
+  }
+
+  function loadGitHubReleases() {
+    var KEY = "gh-releases";
+    var els = Array.prototype.slice.call(document.querySelectorAll("[data-gh-release]"));
+    var repos = [];
+    els.forEach(function (el) {
+      var repo = el.getAttribute("data-gh-release");
+      if (repos.indexOf(repo) === -1) repos.push(repo);
+    });
+    if (!repos.length) return;
+
+    var cached = readCache(KEY);
+    if (cached) ghApply(cached.data);
+    if (cached && Date.now() - cached.t < 6 * HOUR) return;
+
+    Promise.all(repos.map(function (repo) {
+      return fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function (rel) {
-          var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
-          if (!apks.length) return;
-          var pick = apks.filter(function (a) { return /universal/i.test(a.name); })[0]
-            || apks.filter(function (a) { return !/arm|x86/i.test(a.name); })[0]
-            || apks.filter(function (a) { return /arm64-v8a/i.test(a.name); })[0]
-            || apks.sort(function (a, b) { return b.size - a.size; })[0];
-          el.href = pick.browser_download_url;
-          var tag = document.createElement("span");
-          tag.className = "dl-tag";
-          tag.textContent = rel.tag_name;
-          el.appendChild(tag);
-        })
-        .catch(function () { /* kekal pautan halaman releases */ });
+        .then(function (rel) { return [repo, rel]; })
+        .catch(function () { return [repo, null]; });
+    })).then(function (pairs) {
+      var map = {};
+      var any = false;
+      pairs.forEach(function (p) {
+        map[p[0]] = p[1];
+        if (p[1]) any = true;
+      });
+      if (any) writeCache(KEY, map);
+      ghApply(map);
     });
   }
 
@@ -843,16 +934,20 @@
   }
 
   function loadHot() {
-    var facets = encodeURIComponent('[["project_type:mod"]]');
-    fetch(API + "?limit=12&index=follows&facets=" + facets, { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    cachedFetch(API + "?limit=12&index=follows&facets=" + encodeURIComponent('[["project_type:mod"]]'), "hot-mods", 30 * MIN, true)
       .then(function (data) {
-        hotTrack.innerHTML = (data.hits || []).map(hotCard).join("");
+        var hits = (data && data.hits) || [];
+        if (!hits.length) throw new Error("kosong");
+        hotTrack.innerHTML = hits.map(hotCard).join("");
       })
       .catch(function () {
-        hotTrack.innerHTML = '<p class="chip-empty">Tiada sambungan internet. Mod Terhangat akan dipaparkan bila sambungan kembali.</p>';
+        hotTrack.innerHTML = '<div class="hot-fail"><p>Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.</p>'
+          + '<button id="hotRetry" class="btn btn-tonal">Cuba Semula</button></div>';
       });
   }
+  hotTrack.addEventListener("click", function (e) {
+    if (e.target.closest("#hotRetry")) loadHot();
+  });
 
   document.getElementById("hotPrev").addEventListener("click", function () {
     hotTrack.scrollBy({ left: -hotTrack.clientWidth * 0.8, behavior: "smooth" });
@@ -909,12 +1004,17 @@
       var deviceOnline = navigator.onLine;
       setStep(0, deviceOnline ? "ok" : "fail");
       setStep(1, "checking");
+      if (readCache("tag-game_version")) {
+        setStep(1, "ok");
+        splashNote.textContent = "Data disimpan sedia digunakan.";
+        return Promise.resolve();
+      }
       var ctrl = new AbortController();
       var timer = setTimeout(function () { ctrl.abort(); }, 4500);
       return fetch(TAG + "game_version", { signal: ctrl.signal, headers: { Accept: "application/json" } })
         .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : Promise.reject(); })
         .then(function (list) {
-          if (list && list.length) { tags.versions = list; }
+          if (list && list.length) { writeCache("tag-game_version", list); tags.versions = list; }
           setStep(1, "ok");
           splashNote.textContent = "Internet disambung. Modrinth sedia.";
         })
