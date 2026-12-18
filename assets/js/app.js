@@ -474,13 +474,15 @@
   });
   pageNext.addEventListener("click", function () { state.page++; runSearch(); });
 
-  /* ===== Splash ===== */
+  /* ===== Splash (bebas dari event load, dengan fallback keras) ===== */
   function hideSplash() {
+    if (!splash.parentNode) return;
     splash.classList.add("is-hidden");
-    setTimeout(function () { splash.remove(); }, 500);
+    setTimeout(function () { if (splash.parentNode) splash.remove(); }, 500);
   }
-  if (document.readyState === "complete") hideSplash();
-  else window.addEventListener("load", function () { setTimeout(hideSplash, 600); });
+  if (document.readyState !== "loading") setTimeout(hideSplash, 400);
+  else document.addEventListener("DOMContentLoaded", function () { setTimeout(hideSplash, 400); });
+  setTimeout(hideSplash, 3000);
 
   routeFromHash();
 })();
