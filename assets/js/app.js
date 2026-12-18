@@ -656,7 +656,7 @@
   }
 
   var verAll = [];
-  var verShown = 30;
+  var verPage = 1;
   var verFilterType = "semua";
   var verFilterLoaders = [];
   var verListEl = null;
@@ -700,11 +700,17 @@
       verAll.length + " versi · " + counts.release + " release"
       + (filtered.length !== verAll.length ? " · " + filtered.length + " sepadan" : "");
 
-    verListEl.innerHTML = filtered.slice(0, verShown).map(versionRow).join("")
+    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE));
+    if (verPage > totalPages) verPage = totalPages;
+    var start = (verPage - 1) * PAGE;
+    verListEl.innerHTML = filtered.slice(start, start + PAGE).map(versionRow).join("")
       || '<p class="chip-empty">Tiada versi sepadan.</p>';
-    var more = document.getElementById("verMore");
-    more.hidden = filtered.length <= verShown;
-    more.textContent = "Muat Lagi (" + Math.min(PAGE, filtered.length - verShown) + " lagi)";
+    var pager = document.getElementById("verPager");
+    pager.hidden = filtered.length === 0;
+    document.getElementById("verPageInfo").textContent = verPage + " / " + totalPages;
+    document.getElementById("verPrev").disabled = verPage <= 1;
+    document.getElementById("verNext").disabled = verPage >= totalPages;
+    versionsModal.querySelector(".modal-body").scrollTop = 0;
   }
 
   function openVersions(slug, name) {
@@ -714,7 +720,7 @@
     versionsClose.focus();
     verListEl = document.getElementById("versionsList");
     verAll = [];
-    verShown = PAGE;
+    verPage = 1;
     verFilterType = "semua";
     verFilterLoaders = [];
     document.getElementById("verQuickSearch").value = "";
@@ -724,7 +730,7 @@
       b.setAttribute("aria-pressed", String(on));
     });
     document.getElementById("verLoaderChips").innerHTML = "";
-    document.getElementById("verMore").hidden = true;
+    document.getElementById("verPager").hidden = true;
     verListEl.innerHTML = '<p class="chip-empty ver-loading"><span class="ver-spinner" aria-hidden="true"></span>Memuatkan senarai versi...</p>';
     fetch(PROJECT + slug + "/version", { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
@@ -755,7 +761,7 @@
     btn.classList.add("is-active");
     btn.setAttribute("aria-pressed", "true");
     verFilterType = btn.getAttribute("data-vfilter");
-    verShown = PAGE;
+    verPage = 1;
     renderVersions();
   });
   document.getElementById("verLoaderChips").addEventListener("click", function (e) {
@@ -767,19 +773,22 @@
     var i = verFilterLoaders.indexOf(l);
     if (on && i === -1) verFilterLoaders.push(l);
     if (!on && i !== -1) verFilterLoaders.splice(i, 1);
-    verShown = PAGE;
+    verPage = 1;
     renderVersions();
   });
   var verQuickTimer;
   document.getElementById("verQuickSearch").addEventListener("input", function () {
     clearTimeout(verQuickTimer);
     verQuickTimer = setTimeout(function () {
-      verShown = PAGE;
+      verPage = 1;
       renderVersions();
     }, 180);
   });
-  document.getElementById("verMore").addEventListener("click", function () {
-    verShown += PAGE;
+  document.getElementById("verPrev").addEventListener("click", function () {
+    if (verPage > 1) { verPage--; renderVersions(); }
+  });
+  document.getElementById("verNext").addEventListener("click", function () {
+    verPage++;
     renderVersions();
   });
   document.addEventListener("keydown", function (e) {
