@@ -19,7 +19,6 @@
   var loaderSelect = document.getElementById("modLoader");
   var versionInput = document.getElementById("modVersion");
   var sortSelect = document.getElementById("modSort");
-  var curseBtn = document.getElementById("curseBtn");
   var statusEl = document.getElementById("modStatus");
   var resultsEl = document.getElementById("modResults");
   var moreBtn = document.getElementById("modMore");
@@ -249,12 +248,15 @@
   versionInput.addEventListener("change", function () { runSearch(true); });
   moreBtn.addEventListener("click", function () { runSearch(false); });
 
-  curseBtn.addEventListener("click", function () {
-    var q = queryInput.value.trim() || "mods";
-    var type = typeSelect.value;
-    var cls = { mod: "mc-mods", modpack: "modpacks", resourcepack: "texture-packs", shader: "shaders" }[type] || "mc-mods";
-    var url = "https://www.curseforge.com/minecraft/search?search=" + encodeURIComponent(q) + "&class=" + cls;
-    window.open(url, "_blank", "noopener");
+  /* ===== Butiran gerak (topbar & ikon tema) ===== */
+  var topbar = document.querySelector(".topbar");
+  window.addEventListener("scroll", function () {
+    topbar.classList.toggle("is-scrolled", window.scrollY > 8);
+  }, { passive: true });
+
+  themeBtn.addEventListener("click", function () {
+    themeIcon.classList.add("is-spinning");
+    setTimeout(function () { themeIcon.classList.remove("is-spinning"); }, 500);
   });
 
   /* ===== Splash ===== */
