@@ -521,7 +521,21 @@
       </button>
     </header>
     <div class="modal-body">
+      <div class="versions-toolbar">
+        <div class="type-chips" id="verTypeChips" role="group" aria-label="Penapis jenis versi">
+          <button class="fchip is-active" data-vfilter="semua" aria-pressed="true">Semua</button>
+          <button class="fchip" data-vfilter="release" aria-pressed="false">Release</button>
+          <button class="fchip" data-vfilter="beta" aria-pressed="false">Beta</button>
+          <button class="fchip" data-vfilter="alpha" aria-pressed="false">Alpha</button>
+          <button class="fchip" data-vfilter="snapshot" aria-pressed="false">Snapshot</button>
+        </div>
+        <div id="verLoaderChips" class="chip-cloud chip-cloud-flat" role="group" aria-label="Penapis loader"></div>
+        <label class="sr-only" for="verQuickSearch">Cari versi</label>
+        <input type="search" id="verQuickSearch" placeholder="Cari nombor versi / versi permainan..." autocomplete="off">
+        <p id="verSummary" class="ver-summary"></p>
+      </div>
       <div id="versionsList" class="versions-list"></div>
+      <button id="verMore" class="btn btn-tonal ver-more" hidden>Muat Lagi</button>
     </div>
   </div>
 </div>
