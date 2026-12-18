@@ -1,11 +1,46 @@
 # PLACEMODS-2
 
-Tempat mod untuk launcher Minecraft: Zalith Launcher 1/2, Zalith Launcher 2 Plus, Cryogenic Launcher, Nux Launcher 2 dan launcher PC (akan datang).
+Tempat mod untuk launcher Minecraft: Zalith Launcher 1/2, Zalith Launcher 2 Plus, Cryogenic Launcher, Nux Launcher 2, dan launcher PC (akan datang).
 
-Laman web sedang dibina. Nanti ia akan mengandungi:
+Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
 
-- Senarai launcher dengan pautan muat turun rasmi (GitHub / laman rasmi)
-- Carian mod terus daripada API Modrinth, dengan penapis versi dan loader
-- Reka bentuk Material You dengan mod gelap/terang dan sistem loading
+## Ciri
 
-Deploy: GitHub Pages akan diaktifkan pada branch `main`.
+- **Senarai launcher** dengan pautan muat turun rasmi (GitHub releases / laman rasmi):
+  - [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)
+  - [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus)
+  - [Cryogenic Launcher](https://github.com/RussoViller/Cryogenic-Launcher)
+  - [Nux Launcher 2](https://www.nuxlauncher.site/)
+  - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
+  - Launcher PC: coming soon
+- **Carian mod terus dari API Modrinth** tanpa sebarang kunci API, dengan penapis jenis (mod / modpack / resource pack / shader), loader (Fabric / Forge / NeoForge / Quilt), versi Minecraft dan susunan
+- **Butang carian CurseForge** (pautan terus ke laman CurseForge; API CurseForge memerlukan kunci peribadi pelayan, jadi ia tidak boleh dipanggil dari laman statik tanpa pelayan proxy)
+- **Tema Material You (Material Design 3)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex
+- **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
+- **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
+
+## Struktur
+
+```
+index.html          halaman utama (satu fail, 5 seksyen)
+assets/css/style.css  tema Material You
+assets/js/app.js      navigasi, tema, carian Modrinth
+```
+
+## Jalankan tempatan
+
+```bash
+python3 -m http.server 8080
+```
+
+Buka http://localhost:8080
+
+## Deploy
+
+Laman statik, dihoskan melalui GitHub Pages pada branch `main`.
+
+## Kredit
+
+- Data mod: [Modrinth API](https://docs.modrinth.com/)
+- Inspirasikan animasi menu: [ReactBits](https://reactbits.dev)
+- Semua launcher dan mod adalah hak milik pembangun masing-masing. Projek ini tidak berafiliasi dengan Mojang Studios.

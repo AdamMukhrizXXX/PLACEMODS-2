@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLACEMODS - Tempat Mod Launcher Minecraft</title>
+<meta name="description" content="Tempat mod untuk Zalith Launcher 1/2, Zalith Launcher 2 Plus, Cryogenic Launcher, Nux Launcher 2 dan launcher PC. Cari mod terus dari Modrinth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div id="splash" role="status" aria-label="Sedang memuatkan laman">
+  <div class="splash-mark" aria-hidden="true">
+    <span class="material-symbols-rounded">deployed_code</span>
+  </div>
+  <p class="splash-word">PLACEMODS</p>
+  <div class="m3-linear" aria-hidden="true"><span></span></div>
+</div>
+
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+    <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+  </button>
+  <a href="#utama" class="brand" data-nav="utama">
+    <span class="brand-mark" aria-hidden="true"><span class="material-symbols-rounded">deployed_code</span></span>
+    <span class="brand-name">PLACEMODS</span>
+  </a>
+  <button id="themeBtn" class="icon-btn" aria-label="Tukar mod gelap atau terang">
+    <span class="material-symbols-rounded" id="themeIcon" aria-hidden="true">dark_mode</span>
+  </button>
+</header>
+
+<button id="scrim" class="scrim" aria-label="Tutup menu navigasi" hidden></button>
+
+<nav id="sidebar" class="sidebar" aria-label="Navigasi utama">
+  <p class="sidebar-title">Navigasi</p>
+  <ul class="nav-list">
+    <li><a href="#utama" class="nav-item is-active" data-nav="utama">
+      <span class="material-symbols-rounded" aria-hidden="true">home</span><span>Utama</span></a></li>
+    <li><a href="#launcher" class="nav-item" data-nav="launcher">
+      <span class="material-symbols-rounded" aria-hidden="true">get_app</span><span>Launcher</span></a></li>
+    <li><a href="#mods" class="nav-item" data-nav="mods">
+      <span class="material-symbols-rounded" aria-hidden="true">extension</span><span>Cari Mod</span></a></li>
+    <li><a href="#panduan" class="nav-item" data-nav="panduan">
+      <span class="material-symbols-rounded" aria-hidden="true">menu_book</span><span>Panduan</span></a></li>
+    <li><a href="#tentang" class="nav-item" data-nav="tentang">
+      <span class="material-symbols-rounded" aria-hidden="true">info</span><span>Tentang</span></a></li>
+  </ul>
+  <div class="sidebar-foot">
+    <a href="https://modrinth.com" target="_blank" rel="noopener" class="nav-item nav-foot-link">
+      <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span><span>Modrinth</span></a>
+  </div>
+</nav>
+
+<main id="main">
+
+  <section id="utama" class="section is-visible" aria-labelledby="utama-h">
+    <div class="hero">
+      <p class="hero-kicker">Untuk pemain Minecraft Java di telefon</p>
+      <h1 id="utama-h" class="hero-title">Satu tempat untuk mod<br>semua launcher anda</h1>
+      <p class="hero-sub">Zalith, Cryogenic, Nux dan lagi. Cari mod terus dari Modrinth, ikut versi permainan dan loader pilihan anda, kemudian pasang dalam launcher kegemaran anda.</p>
+      <div class="hero-actions">
+        <a href="#mods" class="btn btn-filled" data-nav="mods"><span class="material-symbols-rounded" aria-hidden="true">search</span>Cari Mod Sekarang</a>
+        <a href="#launcher" class="btn btn-tonal" data-nav="launcher"><span class="material-symbols-rounded" aria-hidden="true">get_app</span>Pilih Launcher</a>
+      </div>
+      <ul class="hero-chips" aria-label="Launcher yang disokong">
+        <li class="chip chip-tonal">Zalith Launcher 2</li>
+        <li class="chip chip-tonal">ZL2 Plus</li>
+        <li class="chip chip-tonal">Zalith Launcher 1</li>
+        <li class="chip chip-tonal">Cryogenic</li>
+        <li class="chip chip-tonal">Nux Launcher 2</li>
+      </ul>
+    </div>
+
+    <div class="home-grid">
+      <article class="card card-feature">
+        <span class="card-icon icon-primary" aria-hidden="true"><span class="material-symbols-rounded">extension</span></span>
+        <h2>Mod dari Modrinth</h2>
+        <p>Carian langsung melalui API rasmi Modrinth. Tapis ikut jenis, loader dan versi Minecraft. Kualiti fail dimiliki sepenuhnya oleh pembangun mod di Modrinth.</p>
+        <a href="#mods" class="btn btn-text" data-nav="mods">Buka carian<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      </article>
+      <article class="card">
+        <span class="card-icon icon-tertiary" aria-hidden="true"><span class="material-symbols-rounded">phone_android</span></span>
+        <h2>Fokus launcher Android</h2>
+        <p>Setiap launcher di sini berjalan di telefon Android. Pautan muat turun terus ke halaman rasmi tanpa pautan pihak ketiga.</p>
+        <a href="#launcher" class="btn btn-text" data-nav="launcher">Lihat senarai<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      </article>
+      <article class="card">
+        <span class="card-icon icon-secondary" aria-hidden="true"><span class="material-symbols-rounded">menu_book</span></span>
+        <h2>Panduan ringkas</h2>
+        <p>Langkah demi langkah: pasang versi permainan, pilih loader, salin fail mod ke folder yang betul.</p>
+        <a href="#panduan" class="btn btn-text" data-nav="panduan">Baca panduan<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section id="launcher" class="section" aria-labelledby="launcher-h" hidden>
+    <h2 id="launcher-h" class="section-title">Pilih launcher anda</h2>
+    <p class="section-sub">Semua pautan di bawah menuju ke sumber rasmi setiap launcher. Launcher PC berada di hujung senarai sebagai pratonton.</p>
+
+    <div class="launcher-list">
+      <article class="launcher-card is-featured">
+        <div class="launcher-head">
+          <span class="launcher-badge">Utama</span>
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <span class="card-icon icon-primary" aria-hidden="true"><span class="material-symbols-rounded">rocket_launch</span></span>
+        <h3>Zalith Launcher 2</h3>
+        <p>Launcher Android paling popular dalam senarai ini. Pembangunan aktif, sokongan Fabric, Forge dan NeoForge, serta antara muka Material 3.</p>
+        <dl class="launcher-meta">
+          <div><dt>Sumber</dt><dd>Kod terbuka di GitHub</dd></div>
+          <div><dt>Projek</dt><dd>github.com/ZalithLauncher</dd></div>
+        </dl>
+        <div class="launcher-actions">
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher2/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher2" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <span class="card-icon icon-secondary" aria-hidden="true"><span class="material-symbols-rounded">add_circle</span></span>
+        <h3>Zalith Launcher 2 Plus</h3>
+        <p>Variasi ZL2 dengan penambahan prestasi dan pembaikan fungsi, dibangunkan oleh komuniti.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/Star1xr/ZalithLauncher2Plus/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/Star1xr/ZalithLauncher2Plus" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <span class="card-icon icon-tertiary" aria-hidden="true"><span class="material-symbols-rounded">ac_unit</span></span>
+        <h3>Cryogenic Launcher</h3>
+        <p>Launcher berasaskan Zalith Launcher 2 dengan antara muka yang lebih moden dan ciri tambahan.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/RussoViller/Cryogenic-Launcher/releases" target="_blank" rel="noopener" class="btn btn-filled">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/RussoViller/Cryogenic-Launcher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <span class="card-icon icon-primary" aria-hidden="true"><span class="material-symbols-rounded">star</span></span>
+        <h3>Nux Launcher 2</h3>
+        <p>Launcher Minecraft Java untuk Android dengan ciri lengkap, diedarkan melalui laman rasminya.</p>
+        <div class="launcher-actions">
+          <a href="https://www.nuxlauncher.site/" target="_blank" rel="noopener" class="btn btn-filled">Laman Rasmi<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+          <span class="chip chip-outline">Arkib</span>
+        </div>
+        <span class="card-icon icon-secondary" aria-hidden="true"><span class="material-symbols-rounded">history</span></span>
+        <h3>Zalith Launcher 1</h3>
+        <p>Versi asal Zalith. Projek ini sudah diarkibkan oleh pembangunnya, jadi tiada kemas kini baharu. Digantikan oleh Zalith Launcher 2.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher/releases" target="_blank" rel="noopener" class="btn btn-tonal">Release Lama<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/ZalithLauncher/ZalithLauncher" target="_blank" rel="noopener" class="btn btn-text">GitHub</a>
+        </div>
+      </article>
+
+      <!-- TODO: aktifkan kad ini bila senarai launcher PC sedia -->
+      <article class="launcher-card is-soon">
+        <div class="launcher-head">
+          <span class="chip chip-outline">Coming Soon</span>
+        </div>
+        <span class="card-icon icon-muted" aria-hidden="true"><span class="material-symbols-rounded">computer</span></span>
+        <h3>Launcher PC</h3>
+        <p>Sokongan untuk launcher PC seperti Prism dan Modrinth App akan datang kemudian. Bahagian ini masih dalam pembinaan.</p>
+        <div class="launcher-actions">
+          <button class="btn btn-tonal" disabled>Coming Soon</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="mods" class="section" aria-labelledby="mods-h" hidden>
+    <h2 id="mods-h" class="section-title">Cari mod di Modrinth</h2>
+    <p class="section-sub">Hasil carian datang terus dari API Modrinth semasa halaman dibuka. Untuk CurseForge, gunakan butang carian ke laman CurseForge kerana API mereka memerlukan kunci peribadi pelayan.</p>
+
+    <form id="modForm" class="mod-controls" role="search">
+      <div class="field field-search">
+        <label for="modQuery">Cari mod</label>
+        <div class="search-wrap">
+          <span class="material-symbols-rounded" aria-hidden="true">search</span>
+          <input type="search" id="modQuery" name="q" placeholder="Contoh: sodium, JEI, create..." autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="modType">Jenis</label>
+        <select id="modType" name="type">
+          <option value="mod">Mod</option>
+          <option value="modpack">Modpack</option>
+          <option value="resourcepack">Resource Pack</option>
+          <option value="shader">Shader</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="modLoader">Loader</label>
+        <select id="modLoader" name="loader">
+          <option value="">Semua</option>
+          <option value="fabric">Fabric</option>
+          <option value="forge">Forge</option>
+          <option value="neoforge">NeoForge</option>
+          <option value="quilt">Quilt</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="modVersion">Versi Minecraft</label>
+        <input type="text" id="modVersion" name="version" list="versionList" placeholder="cth. 1.21.1" autocomplete="off">
+        <datalist id="versionList">
+          <option value="1.21.1"></option>
+          <option value="1.21"></option>
+          <option value="1.20.4"></option>
+          <option value="1.20.1"></option>
+          <option value="1.19.2"></option>
+          <option value="1.18.2"></option>
+          <option value="1.16.5"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="modSort">Susun</label>
+        <select id="modSort" name="sort">
+          <option value="relevance">Paling berkaitan</option>
+          <option value="downloads">Paling banyak dimuat turun</option>
+          <option value="follows">Paling banyak diikuti</option>
+          <option value="newest">Terbaharu diterbitkan</option>
+          <option value="updated">Baru dikemas kini</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="mod-curse">
+      <button id="curseBtn" class="btn btn-tonal">
+        <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>Cari istilah ini di CurseForge
+      </button>
+    </div>
+
+    <div id="modStatus" class="mod-status" role="status" aria-live="polite"></div>
+    <div id="modResults" class="mod-grid" aria-live="polite"></div>
+    <div class="mod-more">
+      <button id="modMore" class="btn btn-tonal" hidden>Muat Lebih Banyak</button>
+    </div>
+  </section>
+
+  <section id="panduan" class="section" aria-labelledby="panduan-h" hidden>
+    <h2 id="panduan-h" class="section-title">Cara pasang mod</h2>
+    <p class="section-sub">Langkah umum untuk launcher berasaskan Zalith seperti ZL2, ZL2 Plus dan Cryogenic.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div>
+          <h3>Pasang launcher</h3>
+          <p>Muat turun APK dari halaman release rasmi launcher pilihan anda di bahagian <a href="#launcher" data-nav="launcher">Launcher</a>, kemudian pasang seperti biasa di Android.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div>
+          <h3>Pasang versi dan loader</h3>
+          <p>Dalam launcher, pilih versi Minecraft yang anda mahu dan pasang loader seperti Fabric, Forge atau NeoForge. Pastikan versi loader sama dengan versi permainan.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <div>
+          <h3>Padankan versi mod</h3>
+          <p>Di bahagian <a href="#mods" data-nav="mods">Cari Mod</a>, tapis ikut versi Minecraft dan loader yang sama. Fail mod yang tidak sepadan selalunya menyebabkan permainan gagal dibuka.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">4</span>
+        <div>
+          <h3>Salin fail mod</h3>
+          <p>Muat turun fail .jar mod, kemudian salin ke folder <code>mods</code> dalam folder permainan launcher anda. Kebanyakan launcher ini membuka folder tersebut dari menu profil atau tetapan.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">5</span>
+        <div>
+          <h3>Buka dan uji</h3>
+          <p>Cuba buka dunia baharu. Jika permainan crash, keluarkan mod yang baru ditambah dan cuba satu demi satu untuk kenal pasti mod yang bermasalah.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="tentang" class="section" aria-labelledby="tentang-h" hidden>
+    <h2 id="tentang-h" class="section-title">Tentang PLACEMODS</h2>
+    <div class="about-grid">
+      <article class="card">
+        <span class="card-icon icon-primary" aria-hidden="true"><span class="material-symbols-rounded">public</span></span>
+        <h3>Sumber data</h3>
+        <p>Semua hasil carian mod diambil secara langsung dari <a href="https://modrinth.com" target="_blank" rel="noopener">API Modrinth</a>. PLACEMODS tidak menyimpan sebarang fail mod dan tidak mengubah suai apa-apa daripada Modrinth.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon icon-secondary" aria-hidden="true"><span class="material-symbols-rounded">code</span></span>
+        <h3>Kod sumber</h3>
+        <p>Laman ini adalah laman statik. Lihat dan bina bersama di <a href="https://github.com/AdamMukhrizXXX/PLACEMODS-2" target="_blank" rel="noopener">GitHub PLACEMODS-2</a>.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon icon-tertiary" aria-hidden="true"><span class="material-symbols-rounded">brush</span></span>
+        <h3>Reka bentuk</h3>
+        <p>Antara muka mengikut gaya Material You (Material Design 3) dengan navigasi sisi berinspirasikan corak animasi menu dari <a href="https://reactbits.dev" target="_blank" rel="noopener">ReactBits</a>.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
+</footer>
+
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
