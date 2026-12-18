@@ -715,6 +715,8 @@ main {
 .mod-empty .material-symbols-rounded { font-size: 44px; color: var(--outline); }
 
 /* ===== Modal penapis (M3, comel) ===== */
+.modal[hidden] { display: none; }
+.modal:not(.is-open) { pointer-events: none; }
 .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal-scrim {
   position: absolute;
