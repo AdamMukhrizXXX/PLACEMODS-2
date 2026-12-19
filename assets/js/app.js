@@ -1200,13 +1200,16 @@
       if (!apks.length) return;
       var abi = device.abi || "unknown";
       var pick = pickApk(apks, abi);
-      el.href = pick.browser_download_url;
+      var tagText = rel.tag_name || "";
       var existing = el.querySelector(".dl-tag");
-      if (existing) existing.remove();
-      var tag = document.createElement("span");
-      tag.className = "dl-tag";
-      tag.textContent = rel.tag_name || "";
-      el.appendChild(tag);
+      if (el.getAttribute("href") !== pick.browser_download_url || !existing || existing.textContent !== tagText) {
+        el.href = pick.browser_download_url;
+        if (existing) existing.remove();
+        var tag = document.createElement("span");
+        tag.className = "dl-tag";
+        tag.textContent = tagText;
+        el.appendChild(tag);
+      }
 
       var card = el.closest(".launcher-card");
       if (card) {
@@ -1220,14 +1223,16 @@
         var armTxt = /arm64|v8a/i.test(pick.name) && !/armeabi/i.test(pick.name) ? "arm64-v8a"
           : /armeabi-v7a/i.test(pick.name) ? "armeabi-v7a"
           : /universal/i.test(pick.name) ? "universal" : "APK";
-        armLine.textContent = TF("Fail dipilih untuk telefon anda: {arm}", { arm: armTxt });
-        armLine.hidden = false;
+        var armText = TF("Fail dipilih untuk telefon anda: {arm}", { arm: armTxt });
+        if (armLine.textContent !== armText) armLine.textContent = armText;
+        if (armLine.hidden) armLine.hidden = false;
       }
     });
     renderUpdateList(map);
   }
 
   var ghNewRepos = {};
+  var updateListSig = "";
 
   function renderUpdateList(map) {
     var panel = document.getElementById("updatePanel");
@@ -1255,11 +1260,15 @@
       });
     });
     rows.sort(function (a, b) { return a.days - b.days; });
-    if (!rows.length) { panel.hidden = true; return; }
+    if (!rows.length) {
+      if (panel.dataset.shown !== "1") panel.hidden = true;
+      return;
+    }
     panel.hidden = false;
+    panel.dataset.shown = "1";
     var cnt = document.getElementById("updateCount");
     if (cnt) { cnt.textContent = rows.length + " launcher"; cnt.hidden = false; }
-    list.innerHTML = rows.map(function (r) {
+    var html = rows.map(function (r) {
       var dl = r.url
         ? '<a class="btn btn-filled btn-sm update-dl" href="' + esc(r.url) + '" target="_blank" rel="noopener">'
           + T(r.isApk ? "Muat Turun" : "Release")
@@ -1274,6 +1283,9 @@
         + dl
         + "</li>";
     }).join("");
+    if (updateListSig === html) return;
+    updateListSig = html;
+    list.innerHTML = html;
   }
 
   /* ===== Auto-Detect Update: simpan tag dilihat, kesan release baharu ===== */
