@@ -1757,5 +1757,52 @@
     });
   }
 
+  /* ===== Hero: effect typing (perkataan berputar, hormati reduced-motion) ===== */
+  var TYPING_WORDS = {
+    ms: ["Mod", "Shader", "Resource Pack", "Modpack"],
+    id: ["Mod", "Shader", "Resource Pack", "Modpack"],
+    en: ["Mods", "Shaders", "Resource Packs", "Modpacks"]
+  };
+  var typingEl = document.getElementById("typingWord");
+  var typingTimer = null;
+
+  function initTyping() {
+    if (!typingEl) return;
+    clearTimeout(typingTimer);
+    var lang = window.PM2I18N ? window.PM2I18N.getLang() : "ms";
+    var words = TYPING_WORDS[lang] || TYPING_WORDS.ms;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      typingEl.textContent = words[0];
+      return;
+    }
+    var wi = 0, ci = words[0].length, deleting = true;
+    typingEl.textContent = words[0];
+    function tick() {
+      if (deleting) {
+        ci--;
+        typingEl.textContent = words[wi].slice(0, Math.max(ci, 0));
+        if (ci <= 0) {
+          deleting = false;
+          wi = (wi + 1) % words.length;
+          typingTimer = setTimeout(tick, 400);
+          return;
+        }
+        typingTimer = setTimeout(tick, 45);
+      } else {
+        ci++;
+        typingEl.textContent = words[wi].slice(0, ci);
+        if (ci >= words[wi].length) {
+          deleting = true;
+          typingTimer = setTimeout(tick, 1700);
+          return;
+        }
+        typingTimer = setTimeout(tick, 95);
+      }
+    }
+    typingTimer = setTimeout(tick, 1700);
+  }
+  initTyping();
+  if (window.PM2I18N) window.PM2I18N.onChange(initTyping);
+
   routeFromHash();
 })();
