@@ -725,6 +725,25 @@
   function loaderClass(l) { return "ld-" + (LOADER_MAIN[l] ? l : "other"); }
   var TYPE_LABEL = { release: "Release", beta: "Beta", alpha: "Alpha", snapshot: "Snapshot" };
 
+  function relTime(iso) {
+    var d = new Date(iso).getTime();
+    if (!d || isNaN(d)) return "";
+    var s = Math.max(1, Math.floor((Date.now() - d) / 1000));
+    var m = Math.floor(s / 60), h = Math.floor(m / 60), dd = Math.floor(h / 24), mo = Math.floor(dd / 30), y = Math.floor(dd / 365);
+    if (y > 0) return y + " tahun lalu";
+    if (mo > 0) return mo + " bulan lalu";
+    if (dd > 0) return dd + " hari lalu";
+    if (h > 0) return h + " jam lalu";
+    if (m > 0) return m + " minit lalu";
+    return "baru sahaja";
+  }
+  function fmtDl(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1000) return Math.round(n / 1000) + "K";
+    return String(n);
+  }
+
   function verRowHtml(v) {
     var files = v.files || [];
     var loaders = v.loaders || [];
@@ -736,10 +755,19 @@
     var artStyle = "--vh:" + gvHue(gv) + (art ? ";--art:url(" + gvArtAbs(art) + ")" : "");
     var rows = files.map(function (f) {
       var size = f.size ? (f.size / 1048576).toFixed(1) + " MB" : "";
-      return '<a class="ver-file" href="' + esc(f.url) + '" download target="_blank" rel="noopener">'
-        + '<span class="ver-file-name">' + esc(f.filename) + "</span>"
-        + (size ? '<span class="ver-file-size">' + esc(size) + "</span>" : "")
-        + '<span class="material-symbols-rounded" aria-hidden="true">download</span></a>';
+      return '<span class="cfile">'
+        + '<span class="cfile-dot" aria-hidden="true"></span>'
+        + '<a class="cfile-card" href="' + esc(f.url) + '" download target="_blank" rel="noopener">'
+        + '<span class="cfile-main">'
+        + '<span class="cfile-name">' + esc(f.filename) + "</span>"
+        + '<span class="cfile-meta">'
+        + '<em class="cfile-type is-' + esc(v.version_type) + '">' + esc(typeLabel) + "</em>"
+        + '<span class="cfile-stat"><span class="material-symbols-rounded" aria-hidden="true">download</span>' + fmtDl(v.downloads) + "</span>"
+        + (when ? '<span class="cfile-stat"><span class="material-symbols-rounded" aria-hidden="true">schedule</span>' + esc(relTime(v.date_published)) + "</span>" : "")
+        + (size ? '<span class="cfile-size">' + esc(size) + "</span>" : "")
+        + "</span></span>"
+        + '<span class="cfile-btn"><span class="material-symbols-rounded" aria-hidden="true">download</span></span>'
+        + "</a></span>";
     }).join("");
     return '<div class="ver-row vtype-' + esc(v.version_type) + " " + loaderClass(ld) + '">'
       + '<button type="button" class="ver-exp-head" aria-expanded="false">'
@@ -763,6 +791,7 @@
   var verFilterLoaders = [];
   var verGV = "semua";
   var verListEl = null;
+  var verModName = "";
   var PAGE = 30;
 
   function gvCompareDesc(a, b) {
@@ -854,7 +883,7 @@
       var k = gvKey(v);
       (map[k] = map[k] || []).push(v);
     });
-    var keys = Object.keys(map).sort(gvCompareDesc).slice(0, 14);
+    var keys = Object.keys(map).sort(gvCompareDesc);
     var typeLabel = TYPE_LABEL[verFilterType] || "Release";
     var html = '<button type="button" class="vgcard is-active" data-vg="semua" aria-pressed="true">'
       + '<span class="vgcard-art" style="--vh:150"><span class="vgcard-mc">MC // SEMUA</span>'
@@ -926,6 +955,7 @@
   }
 
   function openVersions(slug, name) {
+    verModName = name || "Mod";
     document.getElementById("versionsName").textContent = name || "Semua Versi";
     versionsModal.hidden = false;
     requestAnimationFrame(function () { versionsModal.classList.add("is-open"); });
