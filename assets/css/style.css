@@ -1,5 +1,7 @@
 /* PLACEMODS - Material You (Material Design 3), palet tonal hijau + aksen teal */
 
+[hidden] { display: none !important; }
+
 :root {
   --primary: #3f6837;
   --on-primary: #ffffff;
