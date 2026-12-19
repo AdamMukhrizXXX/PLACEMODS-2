@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#f6fbf4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10140f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261219t3">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219t4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -84,8 +84,6 @@
       <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span><span>Modrinth</span></a>
     <button type="button" id="installBtn" class="nav-item nav-btn" hidden>
       <span class="material-symbols-rounded" aria-hidden="true">install_mobile</span><span>Pasang App</span></button>
-    <button type="button" id="ownerBtn" class="nav-item nav-btn">
-      <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span><span>Owner</span></button>
   </div>
 </nav>
 
@@ -230,7 +228,7 @@
         </div>
       </article>
 
-      <article class="launcher-card is-soon" id="nuxCard" data-nux-released="false">
+      <article class="launcher-card is-soon">
         <div class="launcher-head">
           <span class="chip chip-outline">Coming Soon</span>
         </div>
@@ -743,50 +741,11 @@
   </div>
 </div>
 
-<div id="ownerPinModal" class="modal" hidden>
-  <button class="modal-scrim" aria-label="Tutup" data-owner-close-pin></button>
-  <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="ownerPinTitle">
-    <header class="modal-head">
-      <h3 id="ownerPinTitle"><span class="material-symbols-rounded" aria-hidden="true">lock</span><span>PIN Owner</span></h3>
-      <button id="ownerPinClose" class="icon-btn" aria-label="Tutup"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
-    </header>
-    <div class="modal-body">
-      <label class="sr-only" for="ownerPinInput">PIN Owner</label>
-      <input type="password" id="ownerPinInput" class="owner-pin-input" placeholder="Masukkan PIN owner..." autocomplete="off">
-      <p id="ownerPinError" class="owner-pin-error" role="alert" hidden></p>
-    </div>
-    <footer class="modal-foot">
-      <button id="ownerPinCancel" class="btn btn-text">Batal</button>
-      <button id="ownerPinOk" class="btn btn-filled">Buka</button>
-    </footer>
-  </div>
-</div>
-
-<div id="ownerPanelModal" class="modal" hidden>
-  <button class="modal-scrim" aria-label="Tutup" data-owner-close-panel></button>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ownerPanelTitle">
-    <header class="modal-head">
-      <h3 id="ownerPanelTitle"><span class="material-symbols-rounded" aria-hidden="true">notifications</span><span>Panel Owner</span></h3>
-      <button id="ownerPanelClose" class="icon-btn" aria-label="Tutup"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
-    </header>
-    <div class="modal-body">
-      <p class="owner-panel-sub">Notifikasi</p>
-      <div id="ownerNotifList" class="owner-notif-list"></div>
-    </div>
-    <footer class="modal-foot">
-      <button id="ownerPanelDone" class="btn btn-filled">Tutup</button>
-    </footer>
-  </div>
-</div>
-
-<div id="toastRegion" class="toast-region" aria-live="polite"></div>
-
 <footer class="footer">
   <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
 </footer>
 
-<script src="assets/js/i18n.js?v=20261219t3" defer></script>
-<script src="assets/js/app.js?v=20261219t3" defer></script>
-<script src="assets/js/owner.js?v=20261219t3" defer></script>
+<script src="assets/js/i18n.js?v=20261219t4" defer></script>
+<script src="assets/js/app.js?v=20261219t4" defer></script>
 </body>
 </html>
