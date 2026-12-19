@@ -733,7 +733,7 @@
     var when = v.date_published ? fmtDate(v.date_published) : "";
     var gv = gvKey(v);
     var art = gvArtUrl(gv);
-    var artStyle = "--vh:" + gvHue(gv) + (art ? ";--art:url(" + art + ")" : "");
+    var artStyle = "--vh:" + gvHue(gv) + (art ? ";--art:url(" + gvArtAbs(art) + ")" : "");
     var rows = files.map(function (f) {
       var size = f.size ? (f.size / 1048576).toFixed(1) + " MB" : "";
       return '<a class="ver-file" href="' + esc(f.url) + '" download target="_blank" rel="noopener">'
@@ -826,6 +826,9 @@
     }
     return "";
   }
+  function gvArtAbs(p) {
+    try { return new URL(p, document.baseURI).href; } catch (e) { return p; }
+  }
   function verGrouped(skipGV) {
     var q = (document.getElementById("verQuickSearch").value || "").trim().toLowerCase();
     return verAll.filter(function (v) {
@@ -866,7 +869,7 @@
       var t = (TYPE_LABEL[mcType] || TYPE_LABEL[newest.version_type] || newest.version_type).toUpperCase();
       var ed = gvEdition(k);
       var art = gvArtUrl(k);
-      var style = '--vh:' + gvHue(k) + (art ? ';--art:url(' + art + ')' : '');
+      var style = '--vh:' + gvHue(k) + (art ? ';--art:url(' + gvArtAbs(art) + ')' : '');
       html += '<button type="button" class="vgcard" data-vg="' + esc(k) + '" aria-pressed="false">'
         + '<span class="vgcard-art" style="' + style + '">'
         + '<span class="vgcard-mc">MC // ' + esc(t) + "</span>"
