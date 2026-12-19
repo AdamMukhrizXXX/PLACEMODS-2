@@ -1,4 +1,4 @@
-var CACHE = "pm2-v8";
+var CACHE = "pm2-v9";
 var SHELL = [
   "./",
   "./index.html",

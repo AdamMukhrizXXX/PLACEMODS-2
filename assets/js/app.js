@@ -1757,7 +1757,7 @@
     });
   }
 
-  /* ===== Hero: effect typing (perkataan berputar, hormati reduced-motion) ===== */
+  /* ===== Hero: effect typing smooth (huruf fade-slide, kelajuan eased) ===== */
   var TYPING_WORDS = {
     ms: ["Mod", "Shader", "Resource Pack", "Modpack"],
     id: ["Mod", "Shader", "Resource Pack", "Modpack"],
@@ -1771,35 +1771,42 @@
     clearTimeout(typingTimer);
     var lang = window.PM2I18N ? window.PM2I18N.getLang() : "ms";
     var words = TYPING_WORDS[lang] || TYPING_WORDS.ms;
+    typingEl.textContent = "";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       typingEl.textContent = words[0];
       return;
     }
-    var wi = 0, ci = words[0].length, deleting = true;
-    typingEl.textContent = words[0];
+    var wi = 0, ci = 0, deleting = false;
+    function typeChar(ch) {
+      var s = document.createElement("span");
+      s.className = "tw-ch";
+      s.textContent = ch === " " ? "\u00A0" : ch;
+      typingEl.appendChild(s);
+    }
     function tick() {
       if (deleting) {
-        ci--;
-        typingEl.textContent = words[wi].slice(0, Math.max(ci, 0));
-        if (ci <= 0) {
-          deleting = false;
-          wi = (wi + 1) % words.length;
-          typingTimer = setTimeout(tick, 400);
+        if (ci > 0) {
+          typingEl.removeChild(typingEl.lastChild);
+          ci--;
+          typingTimer = setTimeout(tick, 35);
           return;
         }
-        typingTimer = setTimeout(tick, 45);
-      } else {
-        ci++;
-        typingEl.textContent = words[wi].slice(0, ci);
-        if (ci >= words[wi].length) {
-          deleting = true;
-          typingTimer = setTimeout(tick, 1700);
-          return;
-        }
-        typingTimer = setTimeout(tick, 95);
+        deleting = false;
+        wi = (wi + 1) % words.length;
+        typingTimer = setTimeout(tick, 450);
+        return;
       }
+      var word = words[wi];
+      if (ci < word.length) {
+        typeChar(word[ci]);
+        ci++;
+        typingTimer = setTimeout(tick, 55 + 55 * (ci / word.length));
+        return;
+      }
+      deleting = true;
+      typingTimer = setTimeout(tick, 1800);
     }
-    typingTimer = setTimeout(tick, 1700);
+    typingTimer = setTimeout(tick, 600);
   }
   initTyping();
   if (window.PM2I18N) window.PM2I18N.onChange(initTyping);
