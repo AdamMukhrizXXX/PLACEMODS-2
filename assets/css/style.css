@@ -1522,3 +1522,77 @@ body.page-ai .footer { display: none; }
 @media (max-width: 720px) {
   .ai-attach { width: 40px; height: 40px; }
 }
+
+/* ===== Kad peranti + panel kemas kini launcher + padanan ARM ===== */
+.device-card {
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-l);
+  background: var(--surface-container); padding: 16px 20px; margin: 16px 0 20px;
+  animation: section-in 0.5s var(--ease-emphasized);
+}
+.device-head { display: flex; align-items: center; gap: 12px; }
+.device-head > .material-symbols-rounded {
+  font-size: 24px; color: var(--on-primary); background: var(--primary);
+  border-radius: 12px; padding: 8px;
+}
+.device-title { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-surface-variant); }
+.device-model { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; }
+.device-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px; margin: 14px 0 0;
+}
+.device-grid > div {
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-m);
+  background: var(--surface); padding: 10px 14px;
+}
+.device-grid dt { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--on-surface-variant); }
+.device-grid dd { margin: 2px 0 0; font-weight: 600; font-size: 0.92rem; }
+.device-note {
+  margin: 12px 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--on-surface-variant);
+  border-top: 1px dashed var(--outline-variant); padding-top: 10px;
+}
+.update-panel {
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-l);
+  background: var(--surface-container); padding: 14px 20px 10px; margin: 0 0 20px;
+  animation: section-in 0.5s var(--ease-emphasized);
+}
+.update-head { display: flex; align-items: center; gap: 8px; }
+.update-head .material-symbols-rounded { color: var(--primary); font-size: 20px; }
+.update-head h3 { margin: 0; font-family: var(--font-display); font-size: 1rem; flex: 1; }
+.update-time { font-size: 0.72rem; color: var(--on-surface-variant); }
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #43a047;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.update-list { list-style: none; margin: 10px 0 0; padding: 0 0 6px; }
+.update-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-top: 1px solid var(--outline-variant); font-size: 0.88rem;
+}
+.update-row:first-child { border-top: none; }
+.update-row img { border-radius: 8px; flex-shrink: 0; }
+.update-row > .material-symbols-rounded { color: var(--on-surface-variant); font-size: 22px; }
+.update-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.update-tag { font-size: 0.78rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.update-badge {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--primary); color: var(--on-primary);
+  border-radius: 999px; padding: 2px 8px;
+}
+.update-when { font-size: 0.75rem; color: var(--on-surface-variant); min-width: 76px; text-align: right; }
+.arm-match {
+  margin: 10px 0 0; font-size: 0.78rem; font-weight: 600; color: var(--primary);
+  display: flex; align-items: center; gap: 6px;
+}
+.arm-match::before {
+  content: "verified"; font-family: "Material Symbols Rounded"; font-size: 16px;
+  line-height: 1;
+}
+@media (max-width: 720px) {
+  .device-card, .update-panel { padding: 12px 14px 8px; }
+  .device-grid { grid-template-columns: repeat(2, 1fr); }
+  .update-when { min-width: 0; }
+}

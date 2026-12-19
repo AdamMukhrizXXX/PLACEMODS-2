@@ -63,6 +63,7 @@
     if (id === "mods" && !state.loading && resultsEl.children.length === 0) {
       loadTags().then(function () { runSearch(); });
     }
+    if (id === "launcher") loadGitHubReleases();
     if (id === "ai") {
       if (aiSettings && !aiSettings.hidden) aiSettingsBtn.setAttribute("aria-expanded", "false");
       aiRefresh();
@@ -877,18 +878,116 @@
     if (vb) openVersions(vb.getAttribute("data-versions"), vb.getAttribute("data-name"));
   });
 
-  /* ===== Muat turun terus launcher dari GitHub releases ===== */
+  /* ===== Kesan peranti: telefon, cip/ARM, CPU, RAM, bateri, OS ===== */
+  var device = { abi: null, label: "", model: "" };
+  var ghLastMap = null;
+
+  function detectDevice() {
+    var card = document.getElementById("deviceCard");
+    if (!card) return;
+    card.hidden = false;
+
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua);
+    var uaData = navigator.userAgentData || null;
+
+    function finish(abi, model, osLine) {
+      device.abi = abi;
+      device.label = abi === "arm64" ? "ARM64 (arm64-v8a)" : abi === "arm32" ? "ARM32 (armeabi-v7a)" : abi === "x86_64" ? "x86_64" : "Tidak dapat dikesan";
+      device.model = model;
+      document.getElementById("devArm").textContent = device.label;
+      document.getElementById("deviceModel").textContent = model;
+      document.getElementById("devOs").textContent = osLine || (isAndroid ? "Android" : /Win/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Lain-lain");
+      document.getElementById("devCpu").textContent = (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " teras" : "—");
+      var ram = navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? "8 GB+" : navigator.deviceMemory + " GB") : "—";
+      document.getElementById("devRam").textContent = ram;
+      if (ghLastMap) ghApply(ghLastMap);
+      var note = document.getElementById("deviceArmNote");
+      if (abi === "arm64") {
+        note.hidden = false;
+        note.textContent = "Telefon anda ARM64 — butang muat turun di bawah dipadankan automatik dengan fail arm64-v8a bila tersedia.";
+      } else if (abi === "arm32") {
+        note.hidden = false;
+        note.textContent = "Telefon anda ARM 32-bit — butang muat turun dipadankan dengan fail armeabi-v7a bila tersedia. PojavLauncher paling sesuai untuk telefon lama.";
+      } else {
+        note.hidden = false;
+        note.textContent = "Seni bina tidak dapat dikesan — versi Universal dipilih secara lalai.";
+      }
+    }
+
+    if (uaData && uaData.getHighEntropyValues) {
+      uaData.getHighEntropyValues(["architecture", "bitness", "model", "platformVersion", "platform"]).then(function (h) {
+        var abi = "unknown";
+        if ((h.architecture || "").indexOf("arm") === 0) abi = h.bitness === "64" ? "arm64" : "arm32";
+        else if (h.architecture === "x86") abi = h.bitness === "64" ? "x86_64" : "x86";
+        var model = h.model ? h.model : (isAndroid ? "Telefon Android" : (h.platform || "Peranti"));
+        var osLine = (h.platform || "") + (h.platformVersion ? " " + h.platformVersion.split(".")[0] : "");
+        finish(abi, model, osLine);
+      }).catch(function () {
+        finish(/aarch64|arm64/i.test(ua) ? "arm64" : isAndroid ? "unknown" : "unknown", isAndroid ? "Telefon Android" : "Peranti", null);
+      });
+    } else {
+      var abi = /aarch64|arm64/i.test(ua) ? "arm64" : /armv7|armeabi/i.test(ua) ? "arm32" : "unknown";
+      finish(abi, isAndroid ? "Telefon Android" : "Peranti", null);
+    }
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then(function (b) {
+        var el = document.getElementById("devBattery");
+        function paint() {
+          el.textContent = Math.round(b.level * 100) + "%" + (b.charging ? " • mengecas" : "");
+        }
+        paint();
+        b.addEventListener("levelchange", paint);
+        b.addEventListener("chargingchange", paint);
+      }).catch(function () {});
+    } else {
+      document.getElementById("devBattery").textContent = "Tiada maklumat";
+    }
+  }
+
+  /* ===== Pilih APK mengikut seni bina telefon ===== */
+  function pickApk(apks, abi) {
+    if (abi === "arm64") {
+      return apks.filter(function (a) { return /arm64|v8a/i.test(a.name) && !/armeabi/i.test(a.name); })[0]
+        || apks.filter(function (a) { return /universal/i.test(a.name); })[0]
+        || apks.filter(function (a) { return !/arm|x86/i.test(a.name); })[0]
+        || apks.sort(function (a, b) { return b.size - a.size; })[0];
+    }
+    if (abi === "arm32") {
+      return apks.filter(function (a) { return /armeabi-v7a|arm32/i.test(a.name); })[0]
+        || apks.filter(function (a) { return /universal/i.test(a.name); })[0]
+        || apks.filter(function (a) { return /arm/i.test(a.name); })[0]
+        || apks.sort(function (a, b) { return b.size - a.size; })[0];
+    }
+    return apks.filter(function (a) { return /universal/i.test(a.name); })[0]
+      || apks.filter(function (a) { return /arm64|v8a/i.test(a.name) && !/armeabi/i.test(a.name); })[0]
+      || apks.sort(function (a, b) { return b.size - a.size; })[0];
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return "";
+    var diff = Date.now() - new Date(iso).getTime();
+    if (isNaN(diff)) return "";
+    var d = Math.floor(diff / DAY);
+    if (d < 1) return "hari ini";
+    if (d === 1) return "semalam";
+    if (d < 30) return d + " hari lalu";
+    var m = Math.floor(d / 30);
+    if (m < 12) return m + " bulan lalu";
+    return Math.floor(m / 12) + " tahun lalu";
+  }
+
   function ghApply(map) {
+    if (map && Object.keys(map).length) ghLastMap = map;
     document.querySelectorAll("[data-gh-release]").forEach(function (el) {
       var repo = el.getAttribute("data-gh-release");
       var rel = map && map[repo];
       if (!rel) return;
       var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
       if (!apks.length) return;
-      var pick = apks.filter(function (a) { return /universal/i.test(a.name); })[0]
-        || apks.filter(function (a) { return !/arm|x86/i.test(a.name); })[0]
-        || apks.filter(function (a) { return /arm64-v8a/i.test(a.name); })[0]
-        || apks.sort(function (a, b) { return b.size - a.size; })[0];
+      var abi = device.abi || "unknown";
+      var pick = pickApk(apks, abi);
       el.href = pick.browser_download_url;
       var existing = el.querySelector(".dl-tag");
       if (existing) existing.remove();
@@ -896,11 +995,65 @@
       tag.className = "dl-tag";
       tag.textContent = rel.tag_name || "";
       el.appendChild(tag);
+
+      var card = el.closest(".launcher-card");
+      if (card) {
+        var armLine = card.querySelector(".arm-match");
+        if (!armLine) {
+          armLine = document.createElement("p");
+          armLine.className = "arm-match";
+          var actions = card.querySelector(".launcher-actions");
+          actions.parentNode.insertBefore(armLine, actions);
+        }
+        var armTxt = /arm64|v8a/i.test(pick.name) && !/armeabi/i.test(pick.name) ? "arm64-v8a"
+          : /armeabi-v7a/i.test(pick.name) ? "armeabi-v7a"
+          : /universal/i.test(pick.name) ? "universal" : "APK";
+        armLine.textContent = "Fail dipilih untuk telefon anda: " + armTxt;
+        armLine.hidden = false;
+      }
     });
+    renderUpdateList(map);
+  }
+
+  function renderUpdateList(map) {
+    var panel = document.getElementById("updatePanel");
+    var list = document.getElementById("updateList");
+    if (!panel || !list) return;
+    var rows = [];
+    document.querySelectorAll("[data-gh-release]").forEach(function (el) {
+      var repo = el.getAttribute("data-gh-release");
+      var rel = map && map[repo];
+      if (!rel) return;
+      var card = el.closest(".launcher-card");
+      var name = card ? card.querySelector("h3").textContent : repo;
+      var icon = card ? card.querySelector(".launcher-icon") : null;
+      var days = rel.published_at ? Math.floor((Date.now() - new Date(rel.published_at).getTime()) / DAY) : 9999;
+      rows.push({
+        name: name,
+        icon: icon ? icon.getAttribute("src") : "",
+        tag: rel.tag_name || "",
+        when: timeAgo(rel.published_at),
+        days: days,
+        isNew: days <= 30
+      });
+    });
+    rows.sort(function (a, b) { return a.days - b.days; });
+    if (!rows.length) { panel.hidden = true; return; }
+    panel.hidden = false;
+    list.innerHTML = rows.map(function (r) {
+      return '<li class="update-row' + (r.isNew ? " is-new" : "") + '">'
+        + (r.icon ? '<img src="' + r.icon + '" alt="" width="28" height="28">' : '<span class="material-symbols-rounded" aria-hidden="true">apps</span>')
+        + '<span class="update-name">' + esc(r.name) + '</span>'
+        + '<span class="update-tag">' + esc(r.tag) + '</span>'
+        + (r.isNew ? '<span class="update-badge">Baharu</span>' : "")
+        + '<span class="update-when">' + esc(r.when) + '</span>'
+        + "</li>";
+    }).join("");
   }
 
   function loadGitHubReleases() {
     var KEY = "gh-releases";
+    var TTL = 30 * MIN;
     var els = Array.prototype.slice.call(document.querySelectorAll("[data-gh-release]"));
     var repos = [];
     els.forEach(function (el) {
@@ -911,7 +1064,7 @@
 
     var cached = readCache(KEY);
     if (cached) ghApply(cached.data);
-    if (cached && Date.now() - cached.t < 6 * HOUR) return;
+    if (cached && Date.now() - cached.t < TTL) return;
 
     Promise.all(repos.map(function (repo) {
       return fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
@@ -979,6 +1132,7 @@
   });
 
   loadHot();
+  detectDevice();
   loadGitHubReleases();
 
   /* ===== Splash: langkah loading Material You + auto-detect internet ===== */
