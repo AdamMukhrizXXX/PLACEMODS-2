@@ -1040,6 +1040,8 @@
     rows.sort(function (a, b) { return a.days - b.days; });
     if (!rows.length) { panel.hidden = true; return; }
     panel.hidden = false;
+    var cnt = document.getElementById("updateCount");
+    if (cnt) { cnt.textContent = rows.length + " launcher"; cnt.hidden = false; }
     list.innerHTML = rows.map(function (r) {
       return '<li class="update-row' + (r.isNew ? " is-new" : "") + '">'
         + (r.icon ? '<img src="' + r.icon + '" alt="" width="28" height="28">' : '<span class="material-symbols-rounded" aria-hidden="true">apps</span>')
@@ -1052,6 +1054,15 @@
   }
 
   function loadGitHubReleases() {
+    var updateToggle = document.getElementById("updateToggle");
+    if (updateToggle && !updateToggle.dataset.wired) {
+      updateToggle.dataset.wired = "1";
+      updateToggle.addEventListener("click", function () {
+        var panel = document.getElementById("updatePanel");
+        var open = panel.classList.toggle("is-open");
+        updateToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
     var KEY = "gh-releases";
     var TTL = 30 * MIN;
     var els = Array.prototype.slice.call(document.querySelectorAll("[data-gh-release]"));
