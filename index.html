@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#f6fbf4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10140f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261219t">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219t2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -48,6 +48,14 @@
     <span class="brand-mark" aria-hidden="true"><span class="material-symbols-rounded">deployed_code</span></span>
     <span class="brand-name">PLACEMODS</span>
   </a>
+  <label class="lang-wrap" title="Bahasa / Language">
+    <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+    <select id="langSelect" aria-label="Pilih bahasa">
+      <option value="ms">MS</option>
+      <option value="id">ID</option>
+      <option value="en">EN</option>
+    </select>
+  </label>
   <button id="themeBtn" class="icon-btn" aria-label="Tukar mod gelap atau terang">
     <span class="material-symbols-rounded" id="themeIcon" aria-hidden="true">dark_mode</span>
   </button>
@@ -172,7 +180,7 @@
     <div class="launcher-list">
       <article class="launcher-card is-featured">
         <div class="launcher-head">
-          <span class="launcher-badge">Utama</span>
+          <span class="launcher-badge">Unggulan</span>
           <span class="chip chip-tonal">Android</span>
         </div>
         <div class="launcher-title">
@@ -220,17 +228,17 @@
         </div>
       </article>
 
-      <article class="launcher-card">
+      <article class="launcher-card is-soon">
         <div class="launcher-head">
-          <span class="chip chip-tonal">Android</span>
+          <span class="chip chip-outline">Coming Soon</span>
         </div>
         <div class="launcher-title">
       <img class="launcher-icon" src="assets/img/nux.jpg" alt="Logo Nux Launcher 2" width="1005" height="1024">
       <h3>Nux Launcher 2</h3>
     </div>
-        <p>Launcher Minecraft Java untuk Android dengan ciri lengkap, diedarkan melalui laman rasminya.</p>
+        <p>Nux Launcher 2 akan kembali pada tahun depan. Sokongan Android sedang disediakan oleh pembangun.</p>
         <div class="launcher-actions">
-          <a href="https://www.nuxlauncher.site/" target="_blank" rel="noopener" class="btn btn-filled">Laman Rasmi<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a>
+          <button class="btn btn-tonal" disabled>Coming Soon</button>
         </div>
       </article>
 
@@ -737,6 +745,7 @@
   <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
 </footer>
 
-<script src="assets/js/app.js?v=20261219t" defer></script>
+<script src="assets/js/i18n.js?v=20261219t2" defer></script>
+<script src="assets/js/app.js?v=20261219t2" defer></script>
 </body>
 </html>
