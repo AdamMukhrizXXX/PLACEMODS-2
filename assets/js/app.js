@@ -1164,9 +1164,18 @@
       aiSettingsBtn.click();
       return;
     }
+    var full = text;
+    if (aiFileText != null) {
+      var content = aiFileText;
+      if (content.length > AI_FILE_MAX_CHARS) {
+        content = content.slice(0, AI_FILE_MAX_CHARS) + "\n\n[...log dipotong, " + aiFileText.length + " aksara keseluruhan]";
+      }
+      full = text + "\n\n=== Fail dilampir: " + (aiFile.files && aiFile.files[0] ? aiFile.files[0].name : "log") + " ===\n" + content;
+      aiClearFile();
+    }
     aiInput.value = "";
     aiInput.style.height = "auto";
-    aiMsgs.push({ role: "user", content: text });
+    aiMsgs.push({ role: "user", content: full });
     aiSaveMsgs();
     aiRefresh();
     aiRun(ready);
@@ -1282,6 +1291,82 @@
     }
   });
   aiSend.addEventListener("click", aiSendMsg);
+
+  /* ===== Lampiran fail log (.txt / .log) ===== */
+  var aiAttach = document.getElementById("aiAttach");
+  var aiFile = document.getElementById("aiFile");
+  var aiFileChip = document.getElementById("aiFileChip");
+  var aiFileName = document.getElementById("aiFileName");
+  var AI_FILE_MAX = 300 * 1024;
+  var AI_FILE_MAX_CHARS = 15000;
+  var aiFileText = null;
+
+  function aiClearFile() {
+    aiFileText = null;
+    aiFile.value = "";
+    aiFileChip.hidden = true;
+  }
+  aiAttach.addEventListener("click", function () { aiFile.click(); });
+  aiFile.addEventListener("change", function () {
+    var f = aiFile.files && aiFile.files[0];
+    if (!f) return;
+    var name = f.name.toLowerCase();
+    if (!/\.(txt|log)$/.test(name) && f.type !== "text/plain") {
+      aiStatus.textContent = "Hanya fail .txt dan .log (log crash launcher) dibenarkan.";
+      aiFile.value = "";
+      return;
+    }
+    if (f.size > AI_FILE_MAX) {
+      aiStatus.textContent = "Fail terlalu besar (" + Math.round(f.size / 1024) + " KB). Had ialah 300 KB — salin bahagian penting log sahaja.";
+      aiFile.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      aiFileText = String(reader.result || "");
+      aiFileName.textContent = f.name + " (" + Math.round(f.size / 1024) + " KB)";
+      aiFileChip.hidden = false;
+      aiStatus.textContent = "";
+      aiInput.focus();
+    };
+    reader.onerror = function () {
+      aiStatus.textContent = "Gagal membaca fail. Cuba lagi.";
+    };
+    reader.readAsText(f);
+  });
+  document.getElementById("aiFileRemove").addEventListener("click", aiClearFile);
+
+  /* ===== PWA: service worker + butang pasang ===== */
+  var installBtn = document.getElementById("installBtn");
+  var deferredPrompt = null;
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", function () {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+    } else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches) {
+      installBtn.hidden = true;
+      var note = document.createElement("p");
+      note.className = "install-note";
+      note.setAttribute("role", "status");
+      note.textContent = "iOS: tekan butang Kongsi dalam Safari, kemudian \"Tambah ke Skrin Utama\".";
+      installBtn.parentNode.insertBefore(note, installBtn);
+      setTimeout(function () { note.remove(); installBtn.hidden = false; }, 6000);
+    }
+  });
+  window.addEventListener("appinstalled", function () {
+    installBtn.hidden = true;
+    deferredPrompt = null;
+  });
 
   routeFromHash();
 })();

@@ -1493,3 +1493,32 @@ body.page-ai .footer { display: none; }
   .ai-logo { font-size: 52px; }
   .ai-brand-sub { display: none; }
 }
+
+/* ===== Lampiran fail AI + PWA ===== */
+.ai-attach {
+  width: 44px; height: 44px; flex-shrink: 0;
+  background: transparent; color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+  transition: background 0.2s, color 0.2s;
+}
+.ai-attach:hover { background: var(--surface-container-high); color: var(--primary); }
+.ai-file-chip {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--outline-variant); border-radius: 999px;
+  background: var(--surface-container); color: var(--on-surface);
+  padding: 6px 6px 6px 14px; font-size: 0.8rem; font-weight: 600;
+  animation: ai-msg-in 0.3s var(--ease-emphasized) both;
+}
+.ai-file-chip .material-symbols-rounded { font-size: 18px; color: var(--primary); }
+.ai-file-chip span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-file-chip .icon-btn { width: 28px; height: 28px; }
+.ai-file-chip .icon-btn .material-symbols-rounded { font-size: 16px; color: var(--on-surface-variant); }
+.install-note {
+  margin: 8px 0 0; padding: 10px 14px;
+  border-radius: var(--radius-m); border: 1px solid var(--outline-variant);
+  background: var(--surface-container); color: var(--on-surface-variant);
+  font-size: 0.8rem; line-height: 1.4;
+}
+@media (max-width: 720px) {
+  .ai-attach { width: 40px; height: 40px; }
+}
