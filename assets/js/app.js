@@ -731,6 +731,9 @@
     var ld = loaders[0] || "";
     var typeLabel = TYPE_LABEL[v.version_type] || v.version_type;
     var when = v.date_published ? fmtDate(v.date_published) : "";
+    var gv = gvKey(v);
+    var art = gvArtUrl(gv);
+    var artStyle = "--vh:" + gvHue(gv) + (art ? ";--art:url(" + art + ")" : "");
     var rows = files.map(function (f) {
       var size = f.size ? (f.size / 1048576).toFixed(1) + " MB" : "";
       return '<a class="ver-file" href="' + esc(f.url) + '" download target="_blank" rel="noopener">'
@@ -740,6 +743,8 @@
     }).join("");
     return '<div class="ver-row vtype-' + esc(v.version_type) + " " + loaderClass(ld) + '">'
       + '<button type="button" class="ver-exp-head" aria-expanded="false">'
+      + '<span class="ver-art" style="' + artStyle + '" aria-hidden="true">'
+      + '<span class="ver-art-num">' + esc(gv) + "</span></span>"
       + '<span class="ver-pill">' + esc(v.version_number) + "</span>"
       + '<span class="ver-info">'
       + '<span class="ver-loader"><i class="ver-ldot" aria-hidden="true"></i>' + esc(ld ? ld : "mod")
