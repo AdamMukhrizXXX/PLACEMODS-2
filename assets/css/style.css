@@ -250,6 +250,43 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   .topbar { padding: 12px; gap: 6px; }
   .lang-wrap .material-symbols-rounded { display: none; }
 }
+
+/* ===== Owner: PIN, panel notifikasi dan toast ===== */
+.owner-pin-input {
+  width: 100%; padding: 12px 14px;
+  border-radius: var(--radius-m); border: 1px solid var(--outline-variant);
+  background: var(--surface); color: var(--on-surface); font: inherit;
+}
+.owner-pin-error { color: var(--error); font-size: 0.85rem; margin: 8px 0 0; }
+.owner-panel-sub { margin: 0 0 10px; font-weight: 700; color: var(--on-surface-variant); font-size: 0.85rem; }
+.owner-notif-list { display: flex; flex-direction: column; gap: 10px; }
+.owner-notif {
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-m);
+  padding: 12px 14px; background: var(--surface-container);
+}
+.owner-notif-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.owner-notif-title { font-weight: 700; }
+.owner-notif-status {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  background: var(--secondary-container); color: var(--on-secondary-container);
+  border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+}
+.owner-notif-status.is-released { background: var(--primary); color: var(--on-primary); }
+.owner-notif-body { margin: 8px 0 10px; font-size: 0.85rem; color: var(--on-surface-variant); }
+.owner-notif-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.toast-region {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 120; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none; width: min(92vw, 420px);
+}
+.toast {
+  background: var(--primary); color: var(--on-primary);
+  border-radius: var(--radius-m); padding: 12px 18px;
+  font-size: 0.88rem; font-weight: 600; box-shadow: var(--elev-3);
+  max-width: 100%; animation: toast-in 0.35s var(--ease-spring);
+}
+.toast.is-out { opacity: 0; transition: opacity 0.5s; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }
 .material-symbols-rounded.is-spinning { transform: rotate(360deg); }
 #menuBtn { display: none; }
 

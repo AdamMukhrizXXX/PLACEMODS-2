@@ -10,7 +10,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
   - [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)
   - [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus)
   - [Cryogenic Launcher](https://github.com/RussoViller/Cryogenic-Launcher)
-  - **Nux Launcher 2**: status *Coming Soon* pada tahun depan
+  - **Nux Launcher 2**: status *Coming Soon* (nota owner ~Israa)
   - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
   - [Zeryth Launcher](https://github.com/ZerythLauncher/Zeryth-Launcher), [ZL2 Offline](https://github.com/maulana-id/ZalithLauncher2_Offline), [FuryMC Launcher](https://github.com/FuryMCLauncher/FuryMCLauncher)
   - Launcher PC: coming soon
@@ -24,6 +24,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
 - **Sistem bahasa**: Bahasa Melayu, Indonesia dan English melalui pemilih bahasa pada bar atas; pilihan disimpan dalam pelayar dan kandungan dinamik dirender semula apabila bahasa bertukar
+- **Sistem notifikasi owner**: butang Owner dalam sidebar membuka gerbang PIN dan Panel Owner; owner (~Israa) boleh menandakan Nux Launcher 2 telah dikeluarkan supaya label Coming Soon hilang automatik dan kad kembali normal, dengan toast pengesahan. Keadaan disimpan dalam pelayar, dan atribut `data-nux-released="true"` pada `index.html` menjadikan kad normal untuk semua pelawat
 
 ## Struktur
 
