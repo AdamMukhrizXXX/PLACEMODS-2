@@ -2277,6 +2277,25 @@ body.page-ai .footer { display: none; }
   border-radius: 999px; padding: 3px 9px; white-space: nowrap;
 }
 .update-when { font-size: 0.75rem; color: var(--on-surface-variant); min-width: 76px; text-align: right; white-space: nowrap; }
+.update-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 10px 0 2px;
+}
+.update-status { font-size: 0.72rem; color: var(--on-surface-variant); }
+.update-dl { margin-left: auto; flex-shrink: 0; }
+.toast-region {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 120; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none; width: min(92vw, 420px);
+}
+.toast {
+  background: var(--primary); color: var(--on-primary);
+  border-radius: var(--radius-m); padding: 12px 18px;
+  font-size: 0.88rem; font-weight: 600; box-shadow: var(--elev-3);
+  max-width: 100%; animation: toast-in 0.35s var(--ease-spring);
+}
+.toast.is-out { opacity: 0; transition: opacity 0.5s; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }
 .arm-match {
   margin: 10px 0 0; font-size: 0.78rem; font-weight: 600; color: var(--primary);
   display: flex; align-items: center; gap: 6px;
