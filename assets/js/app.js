@@ -799,6 +799,22 @@
     if (s === "26" || /^26\./.test(s)) return "2026 Drops";
     return MC_EDITIONS[gvFamily(s)] || "";
   }
+  var MC_ART = ["1.0.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10",
+    "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "26.1", "26.4"];
+  function gvArtUrl(gv) {
+    var s = String(gv);
+    var fam = gvFamily(s);
+    var cands = [s, fam];
+    var major = fam.split(".")[0];
+    if (major === "26") cands = cands.concat(["26.4", "26.1"]);
+    else if (fam === "1.0") cands.push("1.0.0");
+    for (var i = 0; i < cands.length; i++) {
+      if (MC_ART.indexOf(cands[i]) !== -1) {
+        return "assets/img/mc/mc-" + cands[i].replace(/\./g, "-") + ".webp";
+      }
+    }
+    return "";
+  }
   function verGrouped(skipGV) {
     var q = (document.getElementById("verQuickSearch").value || "").trim().toLowerCase();
     return verAll.filter(function (v) {
@@ -835,8 +851,10 @@
       var newest = vs[0];
       var t = TYPE_LABEL[newest.version_type] || newest.version_type;
       var ed = gvEdition(k);
+      var art = gvArtUrl(k);
+      var style = '--vh:' + gvHue(k) + (art ? ';--art:url(' + art + ')' : '');
       html += '<button type="button" class="vgcard" data-vg="' + esc(k) + '" aria-pressed="false">'
-        + '<span class="vgcard-art" style="--vh:' + gvHue(k) + '">'
+        + '<span class="vgcard-art" style="' + style + '">'
         + '<span class="vgcard-mc">MC // ' + esc(t) + "</span>"
         + '<span class="vgcard-num">' + esc(k) + "</span>"
         + (ed ? '<span class="vgcard-ed">' + esc(ed) + "</span>" : '<span class="vgcard-ed">' + esc(gvFamily(k)) + "</span>")
