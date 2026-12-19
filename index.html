@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#f6fbf4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10140f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261219f">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219g">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -137,6 +137,34 @@
     <h2 id="launcher-h" class="section-title">Pilih launcher anda</h2>
     <p class="section-sub">Semua pautan di bawah menuju ke sumber rasmi setiap launcher. Launcher PC berada di hujung senarai sebagai pratonton.</p>
 
+    <div id="deviceCard" class="device-card" hidden>
+      <div class="device-head">
+        <span class="material-symbols-rounded" aria-hidden="true">smartphone</span>
+        <div>
+          <p class="device-title">Peranti anda</p>
+          <p id="deviceModel" class="device-model">Mengesan peranti...</p>
+        </div>
+      </div>
+      <dl class="device-grid">
+        <div><dt>Cip / ARM</dt><dd id="devArm">&mdash;</dd></div>
+        <div><dt>CPU</dt><dd id="devCpu">&mdash;</dd></div>
+        <div><dt>RAM</dt><dd id="devRam">&mdash;</dd></div>
+        <div><dt>Bateri</dt><dd id="devBattery">&mdash;</dd></div>
+        <div><dt>Sistem</dt><dd id="devOs">&mdash;</dd></div>
+      </dl>
+      <p id="deviceArmNote" class="device-note" hidden></p>
+    </div>
+
+    <div id="updatePanel" class="update-panel" hidden>
+      <div class="update-head">
+        <span class="material-symbols-rounded" aria-hidden="true">update</span>
+        <h3>Kemas kini launcher</h3>
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="update-time">Auto &amp; real-time</span>
+      </div>
+      <ul id="updateList" class="update-list"></ul>
+    </div>
+
     <div class="launcher-list">
       <article class="launcher-card is-featured">
         <div class="launcher-head">
@@ -191,6 +219,32 @@
         <p>Launcher Minecraft Java untuk Android dengan ciri lengkap, diedarkan melalui laman rasminya.</p>
         <div class="launcher-actions">
           <a href="https://www.nuxlauncher.site/" target="_blank" rel="noopener" class="btn btn-filled">Laman Rasmi<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <img class="launcher-icon" src="assets/img/pojav.png" alt="Ikon PojavLauncher" width="512" height="512">
+        <h3>PojavLauncher</h3>
+        <p>Launcher Android klasik kod terbuka yang paling lama aktif — ringan, sesuai untuk telefon lama dan ARM 32-bit.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/PojavLauncherTeam/PojavLauncher/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="PojavLauncherTeam/PojavLauncher">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/PojavLauncherTeam/PojavLauncher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
+        </div>
+      </article>
+
+      <article class="launcher-card">
+        <div class="launcher-head">
+          <span class="chip chip-tonal">Android</span>
+        </div>
+        <img class="launcher-icon" src="assets/img/fcl.png" alt="Ikon Fold Craft Launcher (FCL)" width="512" height="512">
+        <h3>FCL (Fold Craft Launcher)</h3>
+        <p>Launcher kod terbuka berasaskan Zalith dengan modul render fleksibel dan sokongan luas untuk pelbagai telefon.</p>
+        <div class="launcher-actions">
+          <a href="https://github.com/FCL-Team/FoldCraftLauncher/releases" target="_blank" rel="noopener" class="btn btn-filled" data-gh-release="FCL-Team/FoldCraftLauncher">Muat Turun<span class="material-symbols-rounded" aria-hidden="true">download</span></a>
+          <a href="https://github.com/FCL-Team/FoldCraftLauncher" target="_blank" rel="noopener" class="btn btn-tonal">GitHub</a>
         </div>
       </article>
 
@@ -656,6 +710,6 @@
   <p>PLACEMODS - komuniti, bukan rasmi. Minecraft adalah tanda dagang Mojang Studios. Mod dan launcher dimiliki oleh pembangun masing-masing.</p>
 </footer>
 
-<script src="assets/js/app.js?v=20261219f" defer></script>
+<script src="assets/js/app.js?v=20261219g" defer></script>
 </body>
 </html>
