@@ -816,13 +816,6 @@
     var m = String(gv).match(/^(\d+)\.(\d+)/);
     return m ? m[1] + "." + m[2] : String(gv);
   }
-  var MC_EDITIONS = {
-    "1.21": "Tricky Trials", "1.20": "Trails & Tales", "1.19": "The Wild Update",
-    "1.18": "Caves & Cliffs: Part II", "1.17": "Caves & Cliffs: Part I", "1.16": "Nether Update",
-    "1.15": "Buzzy Bees", "1.14": "Village & Pillage", "1.13": "Update Aquatic",
-    "1.12": "World of Color", "1.11": "Exploration Update", "1.10": "Frostburn Update",
-    "1.9": "Combat Update", "1.8": "Bountiful Update"
-  };
   var GV_HUES = {
     "1.21": 230, "1.20": 335, "1.19": 165, "1.18": 210, "1.17": 180, "1.16": 350,
     "1.15": 45, "1.14": 110, "1.13": 195, "1.12": 265, "1.11": 25, "1.10": 200,
@@ -836,8 +829,23 @@
   }
   function gvEdition(gv) {
     var s = String(gv);
-    if (s === "26" || /^26\./.test(s)) return "2026 Drops";
-    return MC_EDITIONS[gvFamily(s)] || "";
+    var fam = gvFamily(s);
+    if (!/^\d+\.\d+/.test(fam)) return "";
+    if (/^26\./.test(fam)) {
+      var f26 = parseFloat(fam);
+      if (f26 >= 26.4) return "Deep Freeze";
+      if (f26 >= 26.3) return "Wilderness Bound";
+      if (f26 >= 26.2) return "Chaos Cubed";
+      return "Tiny Takeover";
+    }
+    var f = parseFloat(fam);
+    if (f >= 1.21) return "Tricky Trials";
+    if (fam === "1.20") return "Trails & Tales";
+    if (fam === "1.19") return "The Wild Update";
+    if (fam === "1.17" || fam === "1.18") return "Caves & Cliffs";
+    if (fam === "1.16") return "Nether Update";
+    if (f <= 1.15) return "Era Klasik";
+    return "";
   }
   var MC_ART = ["1.0.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10",
     "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "26.1", "26.4"];
