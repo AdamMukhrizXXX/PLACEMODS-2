@@ -841,19 +841,28 @@
   }
   var MC_ART = ["1.0.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10",
     "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "26.1", "26.4"];
+  var NET_ART = {
+    "1.12": "net-1-12.jpg", "1.13": "net-1-13.jpg", "1.14": "net-1-14.jpg",
+    "1.15": "net-1-15.jpg", "1.16": "net-1-16.jpg", "1.17": "net-1-17.jpg",
+    "1.18": "net-1-18.jpg", "1.19": "net-1-19.jpg", "1.20": "net-1-20.jpg",
+    "1.21": "net-1-21.jpg"
+  };
   function gvArtUrl(gv) {
     var s = String(gv);
     var fam = gvFamily(s);
-    var cands = [s, fam];
     var major = fam.split(".")[0];
-    if (major === "26") cands = cands.concat(["26.4", "26.1"]);
-    else if (fam === "1.0") cands.push("1.0.0");
+    if (major === "26") {
+      return parseFloat(fam) >= 26.4 ? "assets/img/mc/net-26-4.png" : "assets/img/mc/net-26-1.png";
+    }
+    if (NET_ART[fam]) return "assets/img/mc/" + NET_ART[fam];
+    var cands = [s, fam];
+    if (fam === "1.0") cands.push("1.0.0");
     for (var i = 0; i < cands.length; i++) {
       if (MC_ART.indexOf(cands[i]) !== -1) {
         return "assets/img/mc/mc-" + cands[i].replace(/\./g, "-") + ".webp";
       }
     }
-    return "";
+    return "assets/img/mc/net-creeper.jpg";
   }
   function gvArtAbs(p) {
     try { return new URL(p, document.baseURI).href; } catch (e) { return p; }
