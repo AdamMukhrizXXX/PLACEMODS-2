@@ -60,6 +60,7 @@
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
 
 body {
   margin: 0;
@@ -386,17 +387,46 @@ main {
 
 /* ===== Hero ===== */
 .hero {
-  padding: clamp(24px, 6vw, 72px) 0 32px;
-  max-width: 720px;
+  position: relative; isolation: isolate;
+  padding: clamp(20px, 4vw, 40px) 0 32px;
 }
-.hero > * {
+/* Aurora lembut di belakang hero: gerakan perlahan, hanya transform */
+.hero::before {
+  content: ""; position: absolute; inset: -8% -4% auto; height: 340px; z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side at 28% 40%, color-mix(in srgb, var(--primary) 14%, transparent), transparent),
+    radial-gradient(closest-side at 72% 60%, color-mix(in srgb, var(--tertiary) 12%, transparent), transparent);
+  animation: hero-aurora 18s ease-in-out infinite alternate;
+}
+@keyframes hero-aurora {
+  from { transform: translate3d(-3%, -2%, 0) rotate(-3deg); }
+  to { transform: translate3d(3%, 3%, 0) rotate(4deg); }
+}
+/* Banner GIF shader: zoom perlahan + hujung atas/bawah pudar (blur lembut) */
+.hero-visual {
+  position: relative; margin: 0 0 26px;
+  border-radius: var(--radius-xl); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.hero-gif {
+  display: block; width: 100%; height: auto; aspect-ratio: 540 / 304; object-fit: cover;
+  animation: hero-zoom 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+.hero-content { max-width: 720px; }
+.hero-content > * {
   animation: hero-in 0.6s var(--ease-emphasized) backwards;
 }
-.hero > *:nth-child(1) { animation-delay: 0.05s; }
-.hero > *:nth-child(2) { animation-delay: 0.15s; }
-.hero > *:nth-child(3) { animation-delay: 0.25s; }
-.hero > *:nth-child(4) { animation-delay: 0.35s; }
-.hero > *:nth-child(5) { animation-delay: 0.45s; }
+.hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+.hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+.hero-content > *:nth-child(3) { animation-delay: 0.3s; }
+.hero-content > *:nth-child(4) { animation-delay: 0.4s; }
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(22px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -417,6 +447,17 @@ main {
   margin: 0 0 16px;
 }
 .hero-sub { color: var(--on-surface-variant); font-size: 1.06rem; max-width: 56ch; }
+.hero-title-sub { display: inline; }
+/* Effect typing: perkataan berputar + caret berkelip */
+.typing { display: inline-flex; align-items: baseline; white-space: nowrap; }
+#typingWord { display: inline-block; }
+.typing-caret {
+  display: inline-block; align-self: center;
+  width: 4px; height: 0.85em; margin-left: 6px;
+  background: var(--primary); border-radius: 2px;
+  animation: caret-blink 1s steps(2, start) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 28px; }
 .hero-chips {
   list-style: none;
@@ -426,6 +467,13 @@ main {
   padding: 0;
   margin: 0;
 }
+.hero-chips .chip { animation: chip-in 0.5s var(--ease-emphasized) backwards; }
+.hero-chips .chip:nth-child(1) { animation-delay: 0.45s; }
+.hero-chips .chip:nth-child(2) { animation-delay: 0.52s; }
+.hero-chips .chip:nth-child(3) { animation-delay: 0.59s; }
+.hero-chips .chip:nth-child(4) { animation-delay: 0.66s; }
+.hero-chips .chip:nth-child(5) { animation-delay: 0.73s; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
 
 /* ===== Chips ===== */
 .chip {
@@ -436,7 +484,9 @@ main {
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 600;
+  transition: transform 0.3s var(--ease-spring), background 0.25s, color 0.25s;
 }
+.chip:hover { transform: translateY(-2px) scale(1.05); }
 .chip-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
 .chip-outline {
   border: 1px solid var(--outline);
@@ -475,6 +525,13 @@ main {
 }
 .btn-text .material-symbols-rounded { transition: transform 0.2s; }
 .btn-text:hover .material-symbols-rounded { transform: translateX(3px); }
+
+/* ===== Motion tambahan: hanya transform/opacity, ringan untuk PWA ===== */
+.btn-filled:hover, .btn-tonal:hover { transform: translateY(-2px); }
+.brand-mark { transition: transform 0.5s var(--ease-spring); }
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.08); }
+.card-icon { transition: transform 0.4s var(--ease-spring); }
+.card:hover .card-icon { transform: translateY(-3px) rotate(-6deg); }
 
 /* ===== Cards ===== */
 .card {
