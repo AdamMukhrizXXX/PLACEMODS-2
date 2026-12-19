@@ -455,16 +455,23 @@ main {
 }
 .hero-sub { color: var(--on-surface-variant); font-size: 1.06rem; max-width: 56ch; }
 .hero-title-sub { display: inline; }
-/* Effect typing: perkataan berputar + caret berkelip */
+/* Effect typing smooth: huruf fade-slide, caret berkelip lembut, aksen warna */
 .typing { display: inline-flex; align-items: baseline; white-space: nowrap; }
-#typingWord { display: inline-block; }
+#typingWord { display: inline-block; color: var(--primary); }
+.tw-ch { display: inline-block; animation: tw-in 0.18s ease-out; }
+@keyframes tw-in {
+  from { opacity: 0; transform: translateY(0.22em); }
+}
 .typing-caret {
   display: inline-block; align-self: center;
   width: 4px; height: 0.85em; margin-left: 6px;
   background: var(--primary); border-radius: 2px;
-  animation: caret-blink 1s steps(2, start) infinite;
+  animation: caret-blink 1.1s ease-in-out infinite;
 }
-@keyframes caret-blink { 50% { opacity: 0; } }
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 28px; }
 .hero-chips {
   list-style: none;
