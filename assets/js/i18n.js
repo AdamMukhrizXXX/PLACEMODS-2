@@ -75,8 +75,6 @@
       "Variasi ZL2 dengan penambahan prestasi dan pembaikan fungsi, dibangunkan oleh komuniti.": "Varian ZL2 dengan penambahan performa dan perbaikan fungsi, dikembangkan oleh komunitas.",
       "Launcher berasaskan Zalith Launcher 2 dengan antara muka yang lebih moden dan ciri tambahan.": "Launcher berbasis Zalith Launcher 2 dengan antarmuka yang lebih modern dan fitur tambahan.",
       "Nux Launcher masih dalam pembangunan, dan akan dikeluarkan oleh ~Israa(Owner) pada Mac, Februari atau Januari. Nombor Telefon Owner: +62 878-1583-2805": "Nux Launcher masih dalam pengembangan, dan akan dirilis oleh ~Israa(Owner) pada Maret, Februari atau Januari. Nomor Telepon Owner: +62 878-1583-2805",
-      "Launcher Minecraft Java untuk Android dengan ciri lengkap, diedarkan melalui laman rasminya.": "Launcher Minecraft Java untuk Android dengan fitur lengkap, didistribusikan melalui situs resminya.",
-      "Laman Rasmi": "Situs Resmi",
       "Launcher Android klasik kod terbuka yang paling lama aktif — ringan, sesuai untuk telefon lama dan ARM 32-bit.": "Launcher Android klasik open source yang paling lama aktif, ringan, cocok untuk ponsel lama dan ARM 32-bit.",
       "Launcher kod terbuka berasaskan Zalith dengan modul render fleksibel dan sokongan luas untuk pelbagai telefon.": "Launcher open source berbasis Zalith dengan modul render fleksibel dan dukungan luas untuk berbagai ponsel.",
       "Versi asal Zalith. Projek ini sudah diarkibkan oleh pembangunnya, jadi tiada kemas kini baharu. Digantikan oleh Zalith Launcher 2.": "Versi asli Zalith. Proyek ini sudah diarsipkan oleh pengembangnya, jadi tidak ada pembaruan baru. Digantikan oleh Zalith Launcher 2.",
@@ -285,20 +283,7 @@
       "{n} gambar": "{n} gambar",
       "oleh {author}": "oleh {author}",
       "Versi": "Versi",
-      "{n} fail": "{n} file",
-      "PIN Owner": "PIN Owner",
-      "Masukkan PIN owner...": "Masukkan PIN owner...",
-      "Batal": "Batal",
-      "Buka": "Buka",
-      "Tutup": "Tutup",
-      "PIN salah. Cuba lagi.": "PIN salah. Coba lagi.",
-      "Panel Owner": "Panel Owner",
-      "Notifikasi": "Notifikasi",
-      "Telah Dikeluarkan": "Telah Dirilis",
-      "Keluarkan Sekarang": "Rilis Sekarang",
-      "Kembalikan Coming Soon": "Kembalikan Coming Soon",
-      "Nux Launcher 2 kini telah dikeluarkan!": "Nux Launcher 2 kini telah dirilis!",
-      "Status Nux Launcher 2 dikembalikan kepada Coming Soon.": "Status Nux Launcher 2 dikembalikan ke Coming Soon."
+      "{n} fail": "{n} file"
     },
     en: {
       "PLACEMODS - Tempat Mod Launcher Minecraft": "PLACEMODS - Minecraft Launcher Mods",
@@ -349,8 +334,6 @@
       "Variasi ZL2 dengan penambahan prestasi dan pembaikan fungsi, dibangunkan oleh komuniti.": "A ZL2 variant with performance boosts and function fixes, built by the community.",
       "Launcher berasaskan Zalith Launcher 2 dengan antara muka yang lebih moden dan ciri tambahan.": "A launcher based on Zalith Launcher 2 with a more modern interface and extra features.",
       "Nux Launcher masih dalam pembangunan, dan akan dikeluarkan oleh ~Israa(Owner) pada Mac, Februari atau Januari. Nombor Telefon Owner: +62 878-1583-2805": "Nux Launcher is still under development, and will be released by ~Israa(Owner) in March, February or January. Owner phone number: +62 878-1583-2805",
-      "Launcher Minecraft Java untuk Android dengan ciri lengkap, diedarkan melalui laman rasminya.": "A Minecraft Java launcher for Android with full features, distributed through its official site.",
-      "Laman Rasmi": "Official Site",
       "Launcher Android klasik kod terbuka yang paling lama aktif — ringan, sesuai untuk telefon lama dan ARM 32-bit.": "The longest-running open-source classic Android launcher, lightweight and suitable for old phones and 32-bit ARM.",
       "Launcher kod terbuka berasaskan Zalith dengan modul render fleksibel dan sokongan luas untuk pelbagai telefon.": "An open-source launcher based on Zalith with flexible render modules and wide phone support.",
       "Versi asal Zalith. Projek ini sudah diarkibkan oleh pembangunnya, jadi tiada kemas kini baharu. Digantikan oleh Zalith Launcher 2.": "The original Zalith. This project has been archived by its developer, so there are no new updates. Superseded by Zalith Launcher 2.",
@@ -559,20 +542,7 @@
       "{n} gambar": "{n} images",
       "oleh {author}": "by {author}",
       "Versi": "Versions",
-      "{n} fail": "{n} files",
-      "PIN Owner": "Owner PIN",
-      "Masukkan PIN owner...": "Enter owner PIN...",
-      "Batal": "Cancel",
-      "Buka": "Open",
-      "Tutup": "Close",
-      "PIN salah. Cuba lagi.": "Wrong PIN. Try again.",
-      "Panel Owner": "Owner Panel",
-      "Notifikasi": "Notifications",
-      "Telah Dikeluarkan": "Released",
-      "Keluarkan Sekarang": "Release Now",
-      "Kembalikan Coming Soon": "Restore Coming Soon",
-      "Nux Launcher 2 kini telah dikeluarkan!": "Nux Launcher 2 is now released!",
-      "Status Nux Launcher 2 dikembalikan kepada Coming Soon.": "Nux Launcher 2 status restored to Coming Soon."
+      "{n} fail": "{n} files"
     }
   };
 
