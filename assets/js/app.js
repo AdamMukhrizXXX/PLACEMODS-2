@@ -1227,6 +1227,8 @@
     renderUpdateList(map);
   }
 
+  var ghNewRepos = {};
+
   function renderUpdateList(map) {
     var panel = document.getElementById("updatePanel");
     var list = document.getElementById("updateList");
@@ -1240,13 +1242,16 @@
       var name = card ? card.querySelector("h3").textContent : repo;
       var icon = card ? card.querySelector(".launcher-icon") : null;
       var days = rel.published_at ? Math.floor((Date.now() - new Date(rel.published_at).getTime()) / DAY) : 9999;
+      var url = el.getAttribute("href") || "";
       rows.push({
         name: name,
         icon: icon ? icon.getAttribute("src") : "",
         tag: rel.tag_name || "",
         when: timeAgo(rel.published_at),
         days: days,
-        isNew: days <= 30
+        url: url,
+        isApk: /\.apk($|\?)/i.test(url),
+        isNew: days <= 30 || Boolean(ghNewRepos[repo])
       });
     });
     rows.sort(function (a, b) { return a.days - b.days; });
@@ -1255,17 +1260,53 @@
     var cnt = document.getElementById("updateCount");
     if (cnt) { cnt.textContent = rows.length + " launcher"; cnt.hidden = false; }
     list.innerHTML = rows.map(function (r) {
+      var dl = r.url
+        ? '<a class="btn btn-filled btn-sm update-dl" href="' + esc(r.url) + '" target="_blank" rel="noopener">'
+          + T(r.isApk ? "Muat Turun" : "Release")
+          + '<span class="material-symbols-rounded" aria-hidden="true">download</span></a>'
+        : "";
       return '<li class="update-row' + (r.isNew ? " is-new" : "") + '">'
         + (r.icon ? '<img src="' + r.icon + '" alt="" width="28" height="28">' : '<span class="material-symbols-rounded" aria-hidden="true">apps</span>')
         + '<span class="update-name">' + esc(r.name) + '</span>'
         + '<span class="update-tag">' + esc(r.tag) + '</span>'
         + (r.isNew ? '<span class="update-badge">' + T("Baharu") + "</span>" : "")
         + '<span class="update-when">' + esc(r.when) + '</span>'
+        + dl
         + "</li>";
     }).join("");
   }
 
-  function loadGitHubReleases() {
+  /* ===== Auto-Detect Update: simpan tag dilihat, kesan release baharu ===== */
+  var SEEN_KEY = "pm2-seen-releases";
+  var ghAutoWired = false;
+
+  function readSeenReleases() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function writeSeenReleases(s) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch (e) { /* simpanan tidak tersedia */ }
+  }
+  function repoDisplayName(repo) {
+    var el = document.querySelector('[data-gh-release="' + repo + '"]');
+    var card = el && el.closest(".launcher-card");
+    return card ? card.querySelector("h3").textContent : repo;
+  }
+  function showUpdateToast(msg) {
+    var region = document.getElementById("toastRegion");
+    if (!region) return;
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    region.appendChild(el);
+    setTimeout(function () { el.classList.add("is-out"); }, 3600);
+    setTimeout(function () { el.remove(); }, 4200);
+  }
+  function setUpdateStatus(text) {
+    var el = document.getElementById("updateStatus");
+    if (el) el.textContent = text;
+  }
+
+  function loadGitHubReleases(force) {
     var updateToggle = document.getElementById("updateToggle");
     if (updateToggle && !updateToggle.dataset.wired) {
       updateToggle.dataset.wired = "1";
@@ -1274,6 +1315,25 @@
         var open = panel.classList.toggle("is-open");
         updateToggle.setAttribute("aria-expanded", open ? "true" : "false");
       });
+    }
+    var updateRefresh = document.getElementById("updateRefresh");
+    if (updateRefresh && !updateRefresh.dataset.wired) {
+      updateRefresh.dataset.wired = "1";
+      updateRefresh.addEventListener("click", function () {
+        var ic = updateRefresh.querySelector(".material-symbols-rounded");
+        if (ic) {
+          ic.classList.add("is-spinning");
+          setTimeout(function () { ic.classList.remove("is-spinning"); }, 600);
+        }
+        loadGitHubReleases(true);
+      });
+    }
+    if (!ghAutoWired) {
+      ghAutoWired = true;
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) loadGitHubReleases();
+      });
+      setInterval(function () { if (!document.hidden) loadGitHubReleases(); }, 30 * MIN);
     }
     var KEY = "gh-releases";
     var TTL = 30 * MIN;
@@ -1287,7 +1347,7 @@
 
     var cached = readCache(KEY);
     if (cached) ghApply(cached.data);
-    if (cached && Date.now() - cached.t < TTL) return;
+    if (!force && cached && Date.now() - cached.t < TTL) return;
 
     Promise.all(repos.map(function (repo) {
       return fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
@@ -1297,12 +1357,30 @@
     })).then(function (pairs) {
       var map = {};
       var any = false;
+      var seen = readSeenReleases();
+      var detected = [];
       pairs.forEach(function (p) {
         map[p[0]] = p[1];
-        if (p[1]) any = true;
+        if (p[1]) {
+          any = true;
+          var tag = p[1].tag_name || "";
+          if (seen[p[0]] && seen[p[0]] !== tag) {
+            detected.push(p[0]);
+            ghNewRepos[p[0]] = true;
+          }
+          seen[p[0]] = tag;
+        }
       });
+      writeSeenReleases(seen);
       if (any) writeCache(KEY, map);
       ghApply(map);
+      setUpdateStatus(TF("Disemak: {time}", { time: new Date().toLocaleTimeString(LOCALE(), { hour: "2-digit", minute: "2-digit" }) }));
+      detected.slice(0, 2).forEach(function (repo) {
+        showUpdateToast(TF("Kemas kini baharu dikesan: {name} {tag}", {
+          name: repoDisplayName(repo),
+          tag: (map[repo] && map[repo].tag_name) || ""
+        }));
+      });
     });
   }
 
