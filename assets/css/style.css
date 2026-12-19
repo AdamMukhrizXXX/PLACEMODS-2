@@ -400,6 +400,8 @@ main {
   transition: box-shadow 0.2s, background 0.2s, transform 0.15s var(--ease-emphasized);
 }
 .btn .material-symbols-rounded { font-size: 19px; }
+.btn:hover { box-shadow: var(--elev-1); }
+.btn:active { transform: scale(0.96); }
 .btn-filled { background: var(--primary); color: var(--on-primary); }
 .btn-filled:hover { box-shadow: var(--elev-2); }
 .btn-filled:active { transform: scale(0.96); box-shadow: var(--elev-1); }
@@ -491,10 +493,35 @@ main {
   align-items: flex-start;
   box-shadow: var(--elev-1);
   transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-emphasized);
+  animation: card-in 0.55s var(--ease-emphasized) both;
 }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.launcher-list .launcher-card:nth-child(1) { animation-delay: 0.02s; }
+.launcher-list .launcher-card:nth-child(2) { animation-delay: 0.07s; }
+.launcher-list .launcher-card:nth-child(3) { animation-delay: 0.12s; }
+.launcher-list .launcher-card:nth-child(4) { animation-delay: 0.17s; }
+.launcher-list .launcher-card:nth-child(5) { animation-delay: 0.22s; }
+.launcher-list .launcher-card:nth-child(6) { animation-delay: 0.27s; }
+.launcher-list .launcher-card:nth-child(7) { animation-delay: 0.32s; }
+.launcher-list .launcher-card:nth-child(8) { animation-delay: 0.37s; }
+.launcher-list .launcher-card:nth-child(9) { animation-delay: 0.42s; }
+.launcher-list .launcher-card:nth-child(10) { animation-delay: 0.47s; }
+.launcher-list .launcher-card:nth-child(11) { animation-delay: 0.52s; }
 .launcher-card:hover { transform: translateY(-4px); box-shadow: var(--elev-3); }
-.launcher-card h3 { font-family: var(--font-display); font-weight: 600; margin: 0; font-size: 1.3rem; }
+.launcher-card h3 { font-family: var(--font-display); font-weight: 600; margin: 0; font-size: 1.16rem; }
 .launcher-card p { margin: 0; color: var(--on-surface-variant); flex-grow: 1; }
+.launcher-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+}
+.launcher-title .card-icon { width: 48px; height: 48px; }
+.launcher-title .card-icon .material-symbols-rounded { font-size: 26px; }
 .launcher-head {
   width: 100%;
   display: flex;
