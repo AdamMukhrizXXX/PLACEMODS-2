@@ -10,7 +10,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
   - [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)
   - [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus)
   - [Cryogenic Launcher](https://github.com/RussoViller/Cryogenic-Launcher)
-  - [Nux Launcher 2](https://www.nuxlauncher.site/)
+  - **Nux Launcher 2**: status *Coming Soon* pada tahun depan
   - [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) (arkib)
   - [Zeryth Launcher](https://github.com/ZerythLauncher/Zeryth-Launcher), [ZL2 Offline](https://github.com/maulana-id/ZalithLauncher2_Offline), [FuryMC Launcher](https://github.com/FuryMCLauncher/FuryMCLauncher)
   - Launcher PC: coming soon
@@ -23,6 +23,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
 - **Tema Material You (Material Design 3 Expressive)**: palet tonal hijau, mod gelap/terang, ikon Material Symbols Rounded, font Fredoka + Roboto Flex, elevation berperingkat dan gerakan spring yang hidup
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
+- **Sistem bahasa**: Bahasa Melayu, Indonesia dan English melalui pemilih bahasa pada bar atas; pilihan disimpan dalam pelayar dan kandungan dinamik dirender semula apabila bahasa bertukar
 
 ## Struktur
 
@@ -30,6 +31,7 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
 index.html          halaman utama (satu fail, 5 seksyen)
 assets/css/style.css  tema Material You
 assets/js/app.js      navigasi, tema, carian Modrinth
+assets/js/i18n.js     sistem bahasa (ms/id/en) dan penterjemahan
 ```
 
 ## Jalankan tempatan

@@ -12,6 +12,11 @@
   var themeBtn = document.getElementById("themeBtn");
   var themeIcon = document.getElementById("themeIcon");
 
+  /* ===== Bahasa ===== */
+  function T(s) { return window.PM2I18N ? window.PM2I18N.t(s) : s; }
+  function TF(s, vars) { return window.PM2I18N ? window.PM2I18N.tf(s, vars) : s; }
+  function LOCALE() { return window.PM2I18N ? window.PM2I18N.locale() : "ms-MY"; }
+
   /* ===== Tema ===== */
   function applyTheme(mode) {
     document.documentElement.setAttribute("data-theme", mode);
@@ -33,7 +38,7 @@
     if (scrim) scrim.hidden = !open;
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.querySelector("span").textContent = open ? "close" : "menu";
-    menuBtn.setAttribute("aria-label", open ? "Tutup menu navigasi" : "Buka menu navigasi");
+    menuBtn.setAttribute("aria-label", open ? T("Tutup menu navigasi") : T("Buka menu navigasi"));
   }
   menuBtn.addEventListener("click", function () {
     setSidebar(!document.body.classList.contains("sidebar-open"));
@@ -201,7 +206,7 @@
   }
 
   function fmtDate(iso) {
-    try { return new Date(iso).toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" }); }
+    try { return new Date(iso).toLocaleDateString(LOCALE(), { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return ""; }
   }
 
@@ -269,7 +274,7 @@
       map[h].push(c);
     });
     return order.map(function (h) {
-      return { label: CAT_HEADERS[h] || h, items: map[h] };
+      return { label: T(CAT_HEADERS[h] || h), items: map[h] };
     });
   }
 
@@ -289,7 +294,7 @@
         var on = state.filters.versions.indexOf(v.version) !== -1;
         return '<button class="fchip vtype-' + esc(v.version_type) + '" data-ver="' + esc(v.version) + '" aria-pressed="' + on + '">'
           + '<span class="ver-dot" aria-hidden="true"></span>' + esc(v.version) + "</button>";
-      }).join("") || '<p class="chip-empty">Tiada versi sepadan</p>';
+      }).join("") || '<p class="chip-empty">' + T("Tiada versi sepadan") + "</p>";
 
     loaderChips.innerHTML = loadersForType(state.type).map(function (l) {
       var on = state.filters.loaders.indexOf(l.name) !== -1;
@@ -330,8 +335,8 @@
     setCount(document.getElementById("cntEnv"), state.filters.env.length);
     setCount(document.getElementById("cntLic"), state.filters.license ? 1 : 0);
     modalDone.innerHTML = n
-      ? 'Selesai<span class="btn-count">' + n + "</span>"
-      : "Selesai";
+      ? T("Selesai") + '<span class="btn-count">' + n + "</span>"
+      : T("Selesai");
     renderActiveFilters();
   }
 
@@ -347,7 +352,7 @@
       chips.push({ kind: "cat", value: c, label: c });
     });
     state.filters.env.forEach(function (e) {
-      chips.push({ kind: "env", value: e, label: e === "client" ? "Pelanggan" : "Pelayan" });
+      chips.push({ kind: "env", value: e, label: e === "client" ? T("Pelanggan") : T("Pelayan") });
     });
     if (state.filters.license) {
       chips.push({ kind: "lic", value: state.filters.license, label: state.filters.license });
@@ -356,9 +361,9 @@
     if (!chips.length) { activeFiltersEl.innerHTML = ""; return; }
 
     activeFiltersEl.innerHTML = chips.map(function (c) {
-      return '<button class="afchip" data-kind="' + c.kind + '" data-value="' + esc(c.value) + '" aria-label="Buang penapis ' + esc(c.label) + '">'
+      return '<button class="afchip" data-kind="' + c.kind + '" data-value="' + esc(c.value) + '" aria-label="' + TF("Buang penapis {label}", { label: esc(c.label) }) + '">'
         + esc(c.label) + '<span class="material-symbols-rounded" aria-hidden="true">close</span></button>';
-    }).join("") + '<button id="afClear" class="afchip afchip-clear">Kosongkan</button>';
+    }).join("") + '<button id="afClear" class="afchip afchip-clear">' + T("Kosongkan") + "</button>";
   }
 
   function toggleFilter(kind, value, on) {
@@ -472,7 +477,7 @@
     limitChips.querySelectorAll(".fchip").forEach(function (b) {
       b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-limit"), 10) === state.limit));
     });
-    sortViewLabel.textContent = "Susun: " + (SORT_NAMES[state.sort] || state.sort) + " · " + state.limit;
+    sortViewLabel.textContent = TF("Susun: {sort} · {limit}", { sort: T(SORT_NAMES[state.sort] || state.sort), limit: state.limit });
   }
 
   function openSv() {
@@ -546,6 +551,30 @@
   }
 
   /* ===== Carian & paginasi ===== */
+  var lastHits = null;
+
+  function paintResults(hits, total) {
+    lastHits = { hits: hits, total: total };
+    if (!hits.length) {
+      resultsEl.innerHTML = '<div class="mod-empty">'
+        + '<span class="material-symbols-rounded" aria-hidden="true">search_off</span>'
+        + "<p>" + T("Tiada hasil untuk carian ini. Cuba istilah lain atau longgarkan penapis.") + "</p></div>";
+      setStatus("");
+      pageInfo.textContent = "";
+      pagePrev.disabled = true;
+      pageNext.disabled = true;
+      return;
+    }
+    resultsEl.innerHTML = hits.map(modRow).join("");
+    var totalPages = Math.max(1, Math.ceil(total / state.limit));
+    pageInfo.textContent = TF("Muka {page} daripada {total}", { page: state.page, total: totalPages.toLocaleString(LOCALE()) });
+    pagePrev.disabled = state.page <= 1;
+    pageNext.disabled = state.page >= totalPages;
+    var n = total.toLocaleString(LOCALE());
+    setStatus(state.query
+      ? TF('{n} projek dijumpai untuk "{q}"', { n: n, q: state.query })
+      : TF("{n} projek dijumpai", { n: n }));
+  }
   function skeletons(count) {
     var html = "";
     for (var i = 0; i < count; i++) {
@@ -571,8 +600,8 @@
     var galCount = (hit.gallery && hit.gallery.length) || 0;
     var galleryHtml = gal
       ? '<div class="mod-gallery">'
-        + '<img src="' + esc(gal) + '" alt="Tangkapan skrin ' + esc(hit.title) + '" loading="lazy" width="350" height="197">'
-        + (galCount > 1 ? '<a class="mod-gallery-more" href="' + esc(url) + '/gallery" target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">gallery_thumbnail</span>' + galCount + " gambar</a>" : "")
+        + '<img src="' + esc(gal) + '" alt="' + TF("Tangkapan skrin {title}", { title: hit.title }) + '" loading="lazy" width="350" height="197">'
+        + (galCount > 1 ? '<a class="mod-gallery-more" href="' + esc(url) + '/gallery" target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">gallery_thumbnail</span>' + TF("{n} gambar", { n: galCount }) + "</a>" : "")
         + "</div>"
       : "";
     var tagsHtml = (hit.display_categories || []).slice(0, 4).map(function (c) {
@@ -583,7 +612,7 @@
       + icon
       + '<div class="mod-row-main">'
       + '<h3><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(hit.title) + "</a>"
-      + ' <span class="mod-author">oleh ' + esc(hit.author) + "</span></h3>"
+      + ' <span class="mod-author">' + TF("oleh {author}", { author: esc(hit.author) }) + "</span></h3>"
       + '<p class="mod-desc">' + esc(hit.description) + "</p>"
       + '<div class="mod-tags">' + tagsHtml + "</div>"
       + "</div>"
@@ -592,8 +621,8 @@
       + '<span class="stat"><span class="material-symbols-rounded" aria-hidden="true">favorite</span>' + fmtCount(hit.follows) + "</span>"
       + '<span class="mod-date">' + esc(fmtDate(hit.date_modified)) + "</span>"
       + '<div class="mod-btns">'
-      + '<button class="btn btn-filled btn-sm" data-dl="' + esc(hit.slug) + '"><span class="material-symbols-rounded" aria-hidden="true">download</span>Muat Turun</button>'
-      + '<button class="btn btn-tonal btn-sm" data-versions="' + esc(hit.slug) + '" data-name="' + esc(hit.title) + '">Versi</button>'
+      + '<button class="btn btn-filled btn-sm" data-dl="' + esc(hit.slug) + '"><span class="material-symbols-rounded" aria-hidden="true">download</span>' + T("Muat Turun") + "</button>"
+      + '<button class="btn btn-tonal btn-sm" data-versions="' + esc(hit.slug) + '" data-name="' + esc(hit.title) + '">' + T("Versi") + "</button>"
       + "</div>"
       + "</div>"
       + "</article>";
@@ -602,6 +631,7 @@
   function runSearch() {
     if (state.loading) return;
     state.loading = true;
+    lastHits = null;
     var seq = ++state.seq;
 
     var params = new URLSearchParams();
@@ -614,7 +644,7 @@
     resultsEl.innerHTML = skeletons(state.limit > 10 ? 10 : state.limit);
     pagePrev.disabled = true;
     pageNext.disabled = true;
-    setStatus("Sedang mencari...");
+    setStatus(T("Sedang mencari..."));
 
     fetch(API + "?" + params.toString(), { headers: { Accept: "application/json" } })
       .then(function (res) {
@@ -625,33 +655,18 @@
         if (seq !== state.seq) return;
         state.loading = false;
         state.total = data.total_hits;
-        var hits = data.hits || [];
-
-        if (!hits.length) {
-          resultsEl.innerHTML = '<div class="mod-empty">'
-            + '<span class="material-symbols-rounded" aria-hidden="true">search_off</span>'
-            + "<p>Tiada hasil untuk carian ini. Cuba istilah lain atau longgarkan penapis.</p></div>";
-          setStatus("");
-          pageInfo.textContent = "";
-          return;
-        }
-
-        resultsEl.innerHTML = hits.map(modRow).join("");
-        var totalPages = Math.max(1, Math.ceil(state.total / state.limit));
-        pageInfo.textContent = "Muka " + state.page + " daripada " + totalPages.toLocaleString("ms-MY");
-        pagePrev.disabled = state.page <= 1;
-        pageNext.disabled = state.page >= totalPages;
-        setStatus(state.total.toLocaleString("ms-MY") + " projek dijumpai" + (state.query ? ' untuk "' + state.query + '"' : ""));
+        paintResults(data.hits || [], data.total_hits);
       })
       .catch(function () {
         if (seq !== state.seq) return;
         state.loading = false;
+        lastHits = null;
         resultsEl.innerHTML = "";
-        setStatus("Carian gagal. Semak sambungan internet anda dan cuba lagi.", true);
+        setStatus(T("Carian gagal. Semak sambungan internet anda dan cuba lagi."), true);
         pageInfo.textContent = "";
         var retry = document.createElement("button");
         retry.className = "btn btn-tonal";
-        retry.textContent = "Cuba Lagi";
+        retry.textContent = T("Cuba Lagi");
         retry.addEventListener("click", function () { runSearch(); });
         statusEl.appendChild(document.createElement("br"));
         statusEl.appendChild(retry);
@@ -712,11 +727,11 @@
           .catch(function () { saveDirect(file); });
       })
       .then(function () {
-        btn.textContent = "Dimuat turun";
+        btn.textContent = T("Dimuat turun");
         setTimeout(function () { btn.innerHTML = old; btn.disabled = false; }, 1600);
       })
       .catch(function () {
-        btn.textContent = "Gagal";
+        btn.textContent = T("Gagal");
         setTimeout(function () { btn.innerHTML = old; btn.disabled = false; }, 1600);
       });
   }
@@ -730,12 +745,12 @@
     if (!d || isNaN(d)) return "";
     var s = Math.max(1, Math.floor((Date.now() - d) / 1000));
     var m = Math.floor(s / 60), h = Math.floor(m / 60), dd = Math.floor(h / 24), mo = Math.floor(dd / 30), y = Math.floor(dd / 365);
-    if (y > 0) return y + " tahun lalu";
-    if (mo > 0) return mo + " bulan lalu";
-    if (dd > 0) return dd + " hari lalu";
-    if (h > 0) return h + " jam lalu";
-    if (m > 0) return m + " minit lalu";
-    return "baru sahaja";
+    if (y > 0) return TF("{n} tahun lalu", { n: y });
+    if (mo > 0) return TF("{n} bulan lalu", { n: mo });
+    if (dd > 0) return TF("{n} hari lalu", { n: dd });
+    if (h > 0) return TF("{n} jam lalu", { n: h });
+    if (m > 0) return TF("{n} minit lalu", { n: m });
+    return T("baru sahaja");
   }
   function fmtDl(n) {
     n = Number(n) || 0;
@@ -777,7 +792,7 @@
       + '<span class="ver-info">'
       + '<span class="ver-loader"><i class="ver-ldot" aria-hidden="true"></i>' + esc(ld ? ld : "mod")
       + '<em class="ver-type">' + esc(typeLabel) + "</em></span>"
-      + '<span class="ver-sub">' + files.length + " fail" + (when ? " · " + esc(when) : "") + "</span>"
+      + '<span class="ver-sub">' + TF("{n} fail", { n: files.length }) + (when ? " · " + esc(when) : "") + "</span>"
       + "</span>"
       + '<span class="ver-chev material-symbols-rounded" aria-hidden="true">expand_more</span>'
       + "</button>"
@@ -844,7 +859,7 @@
     if (fam === "1.19") return "The Wild Update";
     if (fam === "1.17" || fam === "1.18") return "Caves & Cliffs";
     if (fam === "1.16") return "Nether Update";
-    if (f <= 1.15) return "Era Klasik";
+    if (f <= 1.15) return T("Era Klasik");
     return "";
   }
   function gvArtUrl(gv) {
@@ -900,8 +915,8 @@
     var typeLabel = TYPE_LABEL[verFilterType] || "Release";
     var html = '<button type="button" class="vgcard is-active" data-vg="semua" aria-pressed="true">'
       + '<span class="vgcard-art" style="--vh:150"><span class="vgcard-mc">MC // SEMUA</span>'
-      + '<span class="vgcard-num">&infin;</span><span class="vgcard-ed">Semua versi</span></span>'
-      + '<span class="vgcard-info"><span class="vgcard-count">' + verAll.length + " versi</span></span></button>";
+      + '<span class="vgcard-num">&infin;</span><span class="vgcard-ed">' + T("Semua versi") + '</span></span>'
+      + '<span class="vgcard-info"><span class="vgcard-count">' + TF("{n} versi", { n: verAll.length }) + "</span></span></button>";
     var gvTypeMap = {};
     tags.versions.forEach(function (g) { if (g && g.version) gvTypeMap[g.version] = g.version_type; });
     keys.forEach(function (k) {
@@ -918,8 +933,8 @@
         + '<span class="vgcard-num">' + esc(k) + "</span>"
         + (ed ? '<span class="vgcard-ed">' + esc(ed) + "</span>" : '<span class="vgcard-ed">' + esc(gvFamily(k)) + "</span>")
         + "</span>"
-        + '<span class="vgcard-info"><span class="vgcard-count">' + vs.length + " versi</span>"
-        + '<span class="vgcard-latest">Terkini: ' + esc(newest.version_number) + "</span></span></button>";
+        + '<span class="vgcard-info"><span class="vgcard-count">' + TF("{n} versi", { n: vs.length }) + "</span>"
+        + '<span class="vgcard-latest">' + TF("Terkini: {v}", { v: esc(newest.version_number) }) + "</span></span></button>";
     });
     strip.innerHTML = html;
     var active = strip.querySelector('[data-vg="' + (verGV === "semua" ? "semua" : verGV.replace(/"/g, '\\"')) + '"]');
@@ -950,14 +965,14 @@
       if (counts[v.version_type] !== undefined) counts[v.version_type]++;
     });
     document.getElementById("verSummary").textContent =
-      verAll.length + " versi · " + counts.release + " release"
-      + (filtered.length !== verAll.length ? " · " + filtered.length + " sepadan" : "");
+      TF("{n} versi · {r} release", { n: verAll.length, r: counts.release })
+      + (filtered.length !== verAll.length ? " · " + TF("{n} sepadan", { n: filtered.length }) : "");
 
     var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE));
     if (verPage > totalPages) verPage = totalPages;
     var start = (verPage - 1) * PAGE;
     verListEl.innerHTML = filtered.slice(start, start + PAGE).map(verRowHtml).join("")
-      || '<p class="chip-empty">Tiada versi sepadan.</p>';
+      || '<p class="chip-empty">' + T("Tiada versi sepadan.") + "</p>";
     renderVerGroups();
     var pager = document.getElementById("verPager");
     pager.hidden = filtered.length === 0;
@@ -968,8 +983,8 @@
   }
 
   function openVersions(slug, name) {
-    verModName = name || "Mod";
-    document.getElementById("versionsName").textContent = name || "Semua Versi";
+    verModName = name || T("Mod");
+    document.getElementById("versionsName").textContent = name || T("Semua Versi");
     versionsModal.hidden = false;
     requestAnimationFrame(function () { versionsModal.classList.add("is-open"); });
     versionsClose.focus();
@@ -987,7 +1002,7 @@
     });
     document.getElementById("verLoaderChips").innerHTML = "";
     document.getElementById("verPager").hidden = true;
-    verListEl.innerHTML = '<p class="chip-empty ver-loading"><span class="ver-spinner" aria-hidden="true"></span>Memuatkan senarai versi...</p>';
+    verListEl.innerHTML = '<p class="chip-empty ver-loading"><span class="ver-spinner" aria-hidden="true"></span>' + T("Memuatkan senarai versi...") + "</p>";
     cachedFetch(PROJECT + slug + "/version", "ver-" + slug, 5 * MIN)
       .then(function (vers) {
         verAll = vers || [];
@@ -995,7 +1010,7 @@
         renderVersions();
       })
       .catch(function () {
-        verListEl.innerHTML = '<p class="chip-empty">Gagal memuatkan versi. Semak sambungan internet anda.</p>';
+        verListEl.innerHTML = '<p class="chip-empty">' + T("Gagal memuatkan versi. Semak sambungan internet anda.") + "</p>";
       });
   }
 
@@ -1075,6 +1090,8 @@
   /* ===== Kesan peranti: telefon, cip/ARM, CPU, RAM, bateri, OS ===== */
   var device = { abi: null, label: "", model: "" };
   var ghLastMap = null;
+  var batteryWired = false;
+  var batteryPaint = null;
 
   function detectDevice() {
     var card = document.getElementById("deviceCard");
@@ -1087,25 +1104,25 @@
 
     function finish(abi, model, osLine) {
       device.abi = abi;
-      device.label = abi === "arm64" ? "ARM64 (arm64-v8a)" : abi === "arm32" ? "ARM32 (armeabi-v7a)" : abi === "x86_64" ? "x86_64" : "Tidak dapat dikesan";
+      device.label = abi === "arm64" ? "ARM64 (arm64-v8a)" : abi === "arm32" ? "ARM32 (armeabi-v7a)" : abi === "x86_64" ? "x86_64" : T("Tidak dapat dikesan");
       device.model = model;
       document.getElementById("devArm").textContent = device.label;
       document.getElementById("deviceModel").textContent = model;
-      document.getElementById("devOs").textContent = osLine || (isAndroid ? "Android" : /Win/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Lain-lain");
-      document.getElementById("devCpu").textContent = (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " teras" : "—");
+      document.getElementById("devOs").textContent = osLine || (isAndroid ? "Android" : /Win/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : T("Lain-lain"));
+      document.getElementById("devCpu").textContent = (navigator.hardwareConcurrency ? TF("{n} teras", { n: navigator.hardwareConcurrency }) : "—");
       var ram = navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? "8 GB+" : navigator.deviceMemory + " GB") : "—";
       document.getElementById("devRam").textContent = ram;
       if (ghLastMap) ghApply(ghLastMap);
       var note = document.getElementById("deviceArmNote");
       if (abi === "arm64") {
         note.hidden = false;
-        note.textContent = "Telefon anda ARM64 — butang muat turun di bawah dipadankan automatik dengan fail arm64-v8a bila tersedia.";
+        note.textContent = T("Telefon anda ARM64 — butang muat turun di bawah dipadankan automatik dengan fail arm64-v8a bila tersedia.");
       } else if (abi === "arm32") {
         note.hidden = false;
-        note.textContent = "Telefon anda ARM 32-bit — butang muat turun dipadankan dengan fail armeabi-v7a bila tersedia. PojavLauncher paling sesuai untuk telefon lama.";
+        note.textContent = T("Telefon anda ARM 32-bit — butang muat turun dipadankan dengan fail armeabi-v7a bila tersedia. PojavLauncher paling sesuai untuk telefon lama.");
       } else {
         note.hidden = false;
-        note.textContent = "Seni bina tidak dapat dikesan — versi Universal dipilih secara lalai.";
+        note.textContent = T("Seni bina tidak dapat dikesan — versi Universal dipilih secara lalai.");
       }
     }
 
@@ -1114,29 +1131,30 @@
         var abi = "unknown";
         if ((h.architecture || "").indexOf("arm") === 0) abi = h.bitness === "64" ? "arm64" : "arm32";
         else if (h.architecture === "x86") abi = h.bitness === "64" ? "x86_64" : "x86";
-        var model = h.model ? h.model : (isAndroid ? "Telefon Android" : (h.platform || "Peranti"));
+        var model = h.model ? h.model : (isAndroid ? T("Telefon Android") : (h.platform || T("Peranti")));
         var osLine = (h.platform || "") + (h.platformVersion ? " " + h.platformVersion.split(".")[0] : "");
         finish(abi, model, osLine);
       }).catch(function () {
-        finish(/aarch64|arm64/i.test(ua) ? "arm64" : isAndroid ? "unknown" : "unknown", isAndroid ? "Telefon Android" : "Peranti", null);
+        finish(/aarch64|arm64/i.test(ua) ? "arm64" : isAndroid ? "unknown" : "unknown", isAndroid ? T("Telefon Android") : T("Peranti"), null);
       });
     } else {
       var abi = /aarch64|arm64/i.test(ua) ? "arm64" : /armv7|armeabi/i.test(ua) ? "arm32" : "unknown";
-      finish(abi, isAndroid ? "Telefon Android" : "Peranti", null);
+      finish(abi, isAndroid ? T("Telefon Android") : T("Peranti"), null);
     }
 
-    if (navigator.getBattery) {
+    if (navigator.getBattery && !batteryWired) {
+      batteryWired = true;
       navigator.getBattery().then(function (b) {
         var el = document.getElementById("devBattery");
-        function paint() {
-          el.textContent = Math.round(b.level * 100) + "%" + (b.charging ? " • mengecas" : "");
-        }
-        paint();
-        b.addEventListener("levelchange", paint);
-        b.addEventListener("chargingchange", paint);
+        batteryPaint = function () {
+          el.textContent = Math.round(b.level * 100) + "%" + (b.charging ? " • " + T("mengecas") : "");
+        };
+        batteryPaint();
+        b.addEventListener("levelchange", batteryPaint);
+        b.addEventListener("chargingchange", batteryPaint);
       }).catch(function () {});
-    } else {
-      document.getElementById("devBattery").textContent = "Tiada maklumat";
+    } else if (!navigator.getBattery) {
+      document.getElementById("devBattery").textContent = T("Tiada maklumat");
     }
   }
 
@@ -1164,12 +1182,12 @@
     var diff = Date.now() - new Date(iso).getTime();
     if (isNaN(diff)) return "";
     var d = Math.floor(diff / DAY);
-    if (d < 1) return "hari ini";
-    if (d === 1) return "semalam";
-    if (d < 30) return d + " hari lalu";
+    if (d < 1) return T("hari ini");
+    if (d === 1) return T("semalam");
+    if (d < 30) return TF("{n} hari lalu", { n: d });
     var m = Math.floor(d / 30);
-    if (m < 12) return m + " bulan lalu";
-    return Math.floor(m / 12) + " tahun lalu";
+    if (m < 12) return TF("{n} bulan lalu", { n: m });
+    return TF("{n} tahun lalu", { n: Math.floor(m / 12) });
   }
 
   function ghApply(map) {
@@ -1202,7 +1220,7 @@
         var armTxt = /arm64|v8a/i.test(pick.name) && !/armeabi/i.test(pick.name) ? "arm64-v8a"
           : /armeabi-v7a/i.test(pick.name) ? "armeabi-v7a"
           : /universal/i.test(pick.name) ? "universal" : "APK";
-        armLine.textContent = "Fail dipilih untuk telefon anda: " + armTxt;
+        armLine.textContent = TF("Fail dipilih untuk telefon anda: {arm}", { arm: armTxt });
         armLine.hidden = false;
       }
     });
@@ -1241,7 +1259,7 @@
         + (r.icon ? '<img src="' + r.icon + '" alt="" width="28" height="28">' : '<span class="material-symbols-rounded" aria-hidden="true">apps</span>')
         + '<span class="update-name">' + esc(r.name) + '</span>'
         + '<span class="update-tag">' + esc(r.tag) + '</span>'
-        + (r.isNew ? '<span class="update-badge">Baharu</span>' : "")
+        + (r.isNew ? '<span class="update-badge">' + T("Baharu") + "</span>" : "")
         + '<span class="update-when">' + esc(r.when) + '</span>'
         + "</li>";
     }).join("");
@@ -1313,8 +1331,8 @@
         hotTrack.innerHTML = hits.map(hotCard).join("");
       })
       .catch(function () {
-        hotTrack.innerHTML = '<div class="hot-fail"><p>Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.</p>'
-          + '<button id="hotRetry" class="btn btn-tonal">Cuba Semula</button></div>';
+        hotTrack.innerHTML = '<div class="hot-fail"><p>' + T("Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.") + '</p>'
+          + '<button id="hotRetry" class="btn btn-tonal">' + T("Cuba Semula") + "</button></div>";
       });
   }
   hotTrack.addEventListener("click", function (e) {
@@ -1379,7 +1397,7 @@
       setStep(1, "checking");
       if (readCache("tag-game_version")) {
         setStep(1, "ok");
-        splashNote.textContent = "Data disimpan sedia digunakan.";
+        splashNote.textContent = T("Data disimpan sedia digunakan.");
         return Promise.resolve();
       }
       var ctrl = new AbortController();
@@ -1389,11 +1407,11 @@
         .then(function (list) {
           if (list && list.length) { writeCache("tag-game_version", list); tags.versions = list; }
           setStep(1, "ok");
-          splashNote.textContent = "Internet disambung. Modrinth sedia.";
+          splashNote.textContent = T("Internet disambung. Modrinth sedia.");
         })
         .catch(function () {
           setStep(1, "fail");
-          splashNote.textContent = "Internet tidak dikesan. Carian mod mungkin tidak berfungsi.";
+          splashNote.textContent = T("Internet tidak dikesan. Carian mod mungkin tidak berfungsi.");
         });
     }).then(function () {
       setStep(2, "checking");
@@ -1418,11 +1436,6 @@
     cerebras: { name: "Cerebras", url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b", keyUrl: "https://cloud.cerebras.ai", keyName: "cloud.cerebras.ai" },
     openai: { name: "OpenAI", url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys", keyName: "platform.openai.com" },
     custom: { name: "Custom", url: "", model: "", keyUrl: "", keyName: "pembekal anda" }
-  };
-  var AI_MODES = {
-    analisis: "Anda ialah pembantu teknikal Minecraft berpengalaman. Analisis log ralat, crash report, stack trace JVM, konflik mod dan masalah launcher (Zalith, Nux, Cryogenic, dsb.). Jawab dalam Bahasa Melayu yang jelas: (1) Punca, (2) Penyelesaian bernombor, (3) Tip pencegahan. Guna blok kod untuk arahan dan fail. Jika log tidak lengkap, nyatakan apa maklumat tambahan diperlukan.",
-    ringkas: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu, Maksimum 4 ayat, terus kepada inti pati.",
-    langkah: "Anda ialah pembantu teknikal Minecraft. Jawab dalam Bahasa Melayu sebagai langkah demi langkah bernombor yang ringkas dan boleh diikuti oleh pemula."
   };
   var aiStage = document.getElementById("aiStage");
   var aiSettingsBtn = document.getElementById("aiSettingsBtn");
@@ -1519,7 +1532,9 @@
     if (!text || aiBusy) return;
     var ready = aiCfgReady();
     if (!ready.ok) {
-      aiStatus.textContent = "Sila masukkan kunci API" + (ready.cfg.provider === "custom" ? " dan URL endpoint dalam tetapan." : " " + AI_PROVIDERS[ready.cfg.provider].keyName + " dalam tetapan (ikon gear).");
+      aiStatus.textContent = ready.cfg.provider === "custom"
+        ? T("Sila masukkan kunci API dan URL endpoint dalam tetapan.")
+        : TF("Sila masukkan kunci API {key} dalam tetapan (ikon gear).", { key: T(AI_PROVIDERS[ready.cfg.provider].keyName) });
       aiSettingsBtn.click();
       return;
     }
@@ -1527,9 +1542,9 @@
     if (aiFileText != null) {
       var content = aiFileText;
       if (content.length > AI_FILE_MAX_CHARS) {
-        content = content.slice(0, AI_FILE_MAX_CHARS) + "\n\n[...log dipotong, " + aiFileText.length + " aksara keseluruhan]";
+        content = content.slice(0, AI_FILE_MAX_CHARS) + "\n\n" + TF("[...log dipotong, {n} aksara keseluruhan]", { n: aiFileText.length });
       }
-      full = text + "\n\n=== Fail dilampir: " + (aiFile.files && aiFile.files[0] ? aiFile.files[0].name : "log") + " ===\n" + content;
+      full = text + "\n\n" + TF("=== Fail dilampir: {name} ===", { name: aiFile.files && aiFile.files[0] ? aiFile.files[0].name : "log" }) + "\n" + content;
       aiClearFile();
     }
     aiInput.value = "";
@@ -1548,9 +1563,9 @@
     var url = ready.url;
     aiBusy = true;
     aiSend.disabled = true;
-    aiStatus.textContent = "Menganalisis...";
+    aiStatus.textContent = T("Menganalisis...");
     aiTyping(true);
-    var sys = AI_MODES[aiMode] || AI_MODES.analisis;
+    var sys = window.PM2I18N ? window.PM2I18N.aiPrompt(aiMode) : "";
     var body = {
       model: model,
       messages: [{ role: "system", content: sys }].concat(aiMsgs.slice(-12).map(function (m) {
@@ -1565,13 +1580,13 @@
     })
       .then(function (r) {
         if (!r.ok) return r.text().then(function (t) {
-          throw new Error(r.status === 401 ? "Kunci API tidak sah." : r.status === 429 ? "Had kadar dicapai — cuba sebentar lagi." : "Ralat pembekal (" + r.status + "). " + t.slice(0, 120));
+          throw new Error(r.status === 401 ? T("Kunci API tidak sah.") : r.status === 429 ? T("Had kadar dicapai — cuba sebentar lagi.") : TF("Ralat pembekal ({status}). {msg}", { status: r.status, msg: t.slice(0, 120) }));
         });
         return r.json();
       })
       .then(function (data) {
         var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!content) throw new Error("Jawapan kosong dari pembekal.");
+        if (!content) throw new Error(T("Jawapan kosong dari pembekal."));
         aiMsgs.push({ role: "assistant", content: content });
         aiSaveMsgs();
         aiTyping(false);
@@ -1580,7 +1595,7 @@
       })
       .catch(function (err) {
         aiTyping(false);
-        aiMsgs.push({ role: "assistant", content: "Ralat: " + (err && err.message ? err.message : "sambungan gagal.") + "\n\nSemak kunci API, sambungan internet, atau cuba pembekal lain dalam tetapan." });
+        aiMsgs.push({ role: "assistant", content: TF("Ralat: {msg}", { msg: err && err.message ? err.message : T("sambungan gagal.") }) + "\n\n" + T("Semak kunci API, sambungan internet, atau cuba pembekal lain dalam tetapan.") });
         aiSaveMsgs();
         aiRefresh();
         aiStatus.textContent = "";
@@ -1598,9 +1613,9 @@
     aiModel.value = cfg.model;
     aiKey.value = cfg.key;
     var p = AI_PROVIDERS[cfg.provider];
-    aiModel.placeholder = p.model || "cth. https://api.contoh.com/v1/chat/completions|model";
+    aiModel.placeholder = p.model || TF("cth. {model}", { model: "https://api.contoh.com/v1/chat/completions|model" });
     aiKeyLink.href = p.keyUrl || "#";
-    aiKeyLink.textContent = p.keyName;
+    aiKeyLink.textContent = T(p.keyName);
   }
   aiSyncSettings();
 
@@ -1612,9 +1627,9 @@
   aiProvider.addEventListener("change", function () {
     aiSaveCfg();
     var p = AI_PROVIDERS[aiProvider.value];
-    aiModel.placeholder = p.model || "cth. https://api.contoh.com/v1/chat/completions|model";
+    aiModel.placeholder = p.model || TF("cth. {model}", { model: "https://api.contoh.com/v1/chat/completions|model" });
     aiKeyLink.href = p.keyUrl || "#";
-    aiKeyLink.textContent = p.keyName;
+    aiKeyLink.textContent = T(p.keyName);
   });
   aiKey.addEventListener("change", aiSaveCfg);
   aiModel.addEventListener("change", aiSaveCfg);
@@ -1671,12 +1686,12 @@
     if (!f) return;
     var name = f.name.toLowerCase();
     if (!/\.(txt|log)$/.test(name) && f.type !== "text/plain") {
-      aiStatus.textContent = "Hanya fail .txt dan .log (log crash launcher) dibenarkan.";
+      aiStatus.textContent = T("Hanya fail .txt dan .log (log crash launcher) dibenarkan.");
       aiFile.value = "";
       return;
     }
     if (f.size > AI_FILE_MAX) {
-      aiStatus.textContent = "Fail terlalu besar (" + Math.round(f.size / 1024) + " KB). Had ialah 300 KB — salin bahagian penting log sahaja.";
+      aiStatus.textContent = TF("Fail terlalu besar ({n} KB). Had ialah 300 KB — salin bahagian penting log sahaja.", { n: Math.round(f.size / 1024) });
       aiFile.value = "";
       return;
     }
@@ -1689,7 +1704,7 @@
       aiInput.focus();
     };
     reader.onerror = function () {
-      aiStatus.textContent = "Gagal membaca fail. Cuba lagi.";
+      aiStatus.textContent = T("Gagal membaca fail. Cuba lagi.");
     };
     reader.readAsText(f);
   });
@@ -1717,7 +1732,7 @@
       var note = document.createElement("p");
       note.className = "install-note";
       note.setAttribute("role", "status");
-      note.textContent = "iOS: tekan butang Kongsi dalam Safari, kemudian \"Tambah ke Skrin Utama\".";
+      note.textContent = T("iOS: tekan butang Kongsi dalam Safari, kemudian \"Tambah ke Skrin Utama\".");
       installBtn.parentNode.insertBefore(note, installBtn);
       setTimeout(function () { note.remove(); installBtn.hidden = false; }, 6000);
     }
@@ -1726,6 +1741,21 @@
     installBtn.hidden = true;
     deferredPrompt = null;
   });
+
+  /* ===== Render semula kandungan dinamik apabila bahasa bertukar ===== */
+  if (window.PM2I18N) {
+    window.PM2I18N.onChange(function () {
+      renderSvChips();
+      if (tags.loaded) renderFilterOptions();
+      if (ghLastMap) ghApply(ghLastMap);
+      if (lastHits && resultsEl.children.length) paintResults(lastHits.hits, lastHits.total);
+      if (verAll.length && !versionsModal.hidden) renderVersions();
+      if (hotTrack.children.length) loadHot();
+      detectDevice();
+      if (batteryPaint) batteryPaint();
+      aiSyncSettings();
+    });
+  }
 
   routeFromHash();
 })();

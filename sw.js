@@ -1,9 +1,10 @@
-var CACHE = "pm2-v1";
+var CACHE = "pm2-v2";
 var SHELL = [
   "./",
   "./index.html",
   "./assets/css/style.css",
   "./assets/js/app.js",
+  "./assets/js/i18n.js",
   "./manifest.webmanifest",
   "./assets/img/modrinth.png",
   "./assets/img/icon-192.png",
