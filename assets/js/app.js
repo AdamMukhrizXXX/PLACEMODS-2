@@ -567,10 +567,19 @@
       ? '<img class="mod-icon" src="' + esc(hit.icon_url) + '" alt="" width="60" height="60" loading="lazy">'
       : '<span class="mod-icon mod-icon-blank" aria-hidden="true"><span class="material-symbols-rounded">category</span></span>';
     var url = "https://modrinth.com/" + hit.project_type + "/" + hit.slug;
+    var gal = hit.featured_gallery || (hit.gallery && hit.gallery[0]) || "";
+    var galCount = (hit.gallery && hit.gallery.length) || 0;
+    var galleryHtml = gal
+      ? '<div class="mod-gallery">'
+        + '<img src="' + esc(gal) + '" alt="Tangkapan skrin ' + esc(hit.title) + '" loading="lazy" width="350" height="197">'
+        + (galCount > 1 ? '<a class="mod-gallery-more" href="' + esc(url) + '/gallery" target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">gallery_thumbnail</span>' + galCount + " gambar</a>" : "")
+        + "</div>"
+      : "";
     var tagsHtml = (hit.display_categories || []).slice(0, 4).map(function (c) {
       return '<span class="mod-tag">' + esc(c) + "</span>";
     }).join("");
-    return '<article class="mod-row">'
+    return '<article class="mod-row' + (gal ? " has-gallery" : "") + '">'
+      + galleryHtml
       + icon
       + '<div class="mod-row-main">'
       + '<h3><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(hit.title) + "</a>"

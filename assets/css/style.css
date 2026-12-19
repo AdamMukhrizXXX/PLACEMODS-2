@@ -281,6 +281,24 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   transition: background 0.2s, color 0.2s;
 }
 .nav-item:hover { background: var(--surface-container-high); }
+.nav-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: var(--surface-container-high);
+  transition: transform 0.35s var(--ease-spring);
+}
+.nav-item:hover .nav-logo { transform: scale(1.12) rotate(-6deg); }
+.title-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: -6px;
+  margin-right: 8px;
+}
 .nav-item.is-active {
   background: var(--secondary-container);
   color: var(--on-secondary-container);
@@ -678,6 +696,46 @@ main {
   transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-emphasized);
 }
 .mod-row:hover { transform: translateY(-2px); box-shadow: var(--elev-2); }
+.mod-gallery {
+  position: relative;
+  flex: 1 1 100%;
+  margin: -16px -20px 14px;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  overflow: hidden;
+  background: var(--surface-container-high);
+  aspect-ratio: 16 / 9;
+  max-height: 260px;
+}
+.mod-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: gal-in 0.6s var(--ease-emphasized) both;
+  transition: transform 0.6s var(--ease-emphasized);
+}
+@keyframes gal-in { from { opacity: 0; transform: scale(1.04); } }
+.mod-row:hover .mod-gallery img { transform: scale(1.05); }
+.mod-gallery-more {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 4px 10px;
+  text-decoration: none;
+  transition: background 0.25s, transform 0.25s var(--ease-emphasized);
+}
+.mod-gallery-more:hover { background: var(--surface); transform: translateY(-2px); }
+.mod-gallery-more .material-symbols-rounded { font-size: 15px; }
 .mod-icon {
   width: 60px;
   height: 60px;

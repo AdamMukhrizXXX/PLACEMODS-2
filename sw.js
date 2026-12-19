@@ -5,6 +5,7 @@ var SHELL = [
   "./assets/css/style.css",
   "./assets/js/app.js",
   "./manifest.webmanifest",
+  "./assets/img/modrinth.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",
   "./assets/img/icon-maskable-192.png",
