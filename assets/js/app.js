@@ -847,28 +847,24 @@
     if (f <= 1.15) return "Era Klasik";
     return "";
   }
-  var MC_ART = ["1.0.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10",
-    "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "26.1", "26.4"];
-  var NET_ART = {
-    "1.12": "net-1-12.jpg", "1.13": "net-1-13.jpg", "1.14": "net-1-14.jpg",
-    "1.15": "net-1-15.jpg", "1.16": "net-1-16.jpg", "1.17": "net-1-17.jpg",
-    "1.18": "net-1-18.jpg", "1.19": "net-1-19.jpg", "1.20": "net-1-20.jpg",
-    "1.21": "net-1-21.jpg"
-  };
   function gvArtUrl(gv) {
-    var s = String(gv);
-    var fam = gvFamily(s);
-    var major = fam.split(".")[0];
-    if (major === "26") {
-      return parseFloat(fam) >= 26.4 ? "assets/img/mc/net-26-4.png" : "assets/img/mc/net-26-1.png";
+    var fam = gvFamily(String(gv));
+    if (/^26\./.test(fam)) {
+      var f26 = parseFloat(fam);
+      if (f26 >= 26.4) return "assets/img/mc/net-26-4.png";
+      if (f26 >= 26.3) return "assets/img/mc/net-26-3.jpg";
+      if (f26 >= 26.2) return "assets/img/mc/net-26-2.jpg";
+      return "assets/img/mc/net-26-1.png";
     }
-    if (NET_ART[fam]) return "assets/img/mc/" + NET_ART[fam];
-    var cands = [s, fam];
-    if (fam === "1.0") cands.push("1.0.0");
-    for (var i = 0; i < cands.length; i++) {
-      if (MC_ART.indexOf(cands[i]) !== -1) {
-        return "assets/img/mc/mc-" + cands[i].replace(/\./g, "-") + ".webp";
-      }
+    if (/^\d+\.\d+/.test(fam)) {
+      var f = parseFloat(fam);
+      if (f >= 1.21) return "assets/img/mc/net-1-21.jpg";
+      if (fam === "1.20") return "assets/img/mc/net-1-20.jpg";
+      if (fam === "1.19") return "assets/img/mc/net-1-19.jpg";
+      if (fam === "1.18") return "assets/img/mc/net-1-18.jpg";
+      if (fam === "1.17") return "assets/img/mc/net-1-17.jpg";
+      if (fam === "1.16") return "assets/img/mc/net-1-16.jpg";
+      if (f <= 1.15) return "assets/img/mc/net-classic.jpg";
     }
     return "assets/img/mc/net-creeper.jpg";
   }
