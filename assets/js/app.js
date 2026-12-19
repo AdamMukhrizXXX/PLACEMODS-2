@@ -1436,9 +1436,8 @@
   detectDevice();
   loadGitHubReleases();
 
-  /* ===== Splash: langkah loading Material You + auto-detect internet ===== */
+  /* ===== Splash: Material Morph + langkah teliti, tanpa text error ===== */
   var stepEls = document.querySelectorAll("#splashSteps li");
-  var splashNote = document.getElementById("splashNote");
   var splashDone = false;
 
   function wait(ms) {
@@ -1452,7 +1451,7 @@
     li.classList.remove("is-checking", "is-ok", "is-fail");
     if (st === "checking") { li.classList.add("is-checking"); ic.textContent = "progress_activity"; }
     else if (st === "ok") { li.classList.add("is-ok"); ic.textContent = "check_circle"; }
-    else if (st === "fail") { li.classList.add("is-fail"); ic.textContent = "error"; }
+    else if (st === "fail") { li.classList.add("is-fail"); ic.textContent = "cloud_off"; }
   }
 
   function hideSplash() {
@@ -1469,40 +1468,43 @@
 
   function runSplash() {
     setStep(0, "checking");
-    wait(350).then(function () {
-      var deviceOnline = navigator.onLine;
-      setStep(0, deviceOnline ? "ok" : "fail");
+    wait(400).then(function () {
+      setStep(0, navigator.onLine ? "ok" : "fail");
       setStep(1, "checking");
-      if (readCache("tag-game_version")) {
-        setStep(1, "ok");
-        splashNote.textContent = T("Data disimpan sedia digunakan.");
-        return Promise.resolve();
-      }
       var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 4500);
+      var timer = setTimeout(function () { ctrl.abort(); }, 4000);
       return fetch(TAG + "game_version", { signal: ctrl.signal, headers: { Accept: "application/json" } })
-        .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : Promise.reject(); })
+        .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error("HTTP"); return r.json(); })
         .then(function (list) {
           if (list && list.length) { writeCache("tag-game_version", list); tags.versions = list; }
           setStep(1, "ok");
-          splashNote.textContent = T("Internet disambung. Modrinth sedia.");
         })
         .catch(function () {
+          clearTimeout(timer);
           setStep(1, "fail");
-          splashNote.textContent = T("Internet tidak dikesan. Carian mod mungkin tidak berfungsi.");
         });
     }).then(function () {
       setStep(2, "checking");
-      return wait(300);
+      return wait(400);
     }).then(function () {
       setStep(2, "ok");
-      return wait(350);
+      return wait(400);
     }).then(finishSplash);
   }
 
   if (document.readyState !== "loading") setTimeout(runSplash, 200);
   else document.addEventListener("DOMContentLoaded", function () { setTimeout(runSplash, 200); });
-  setTimeout(finishSplash, 7000);
+  setTimeout(finishSplash, 6000);
+
+  /* ===== Pause animasi hero apabila di luar viewport (elak lag) ===== */
+  var heroEl = document.querySelector(".hero");
+  if (heroEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        heroEl.classList.toggle("is-offscreen", !entry.isIntersecting);
+      });
+    }, { threshold: 0.05 }).observe(heroEl);
+  }
 
 
   /* ===== AI Analisis (Groq + senarai pembekal AI) ===== */
