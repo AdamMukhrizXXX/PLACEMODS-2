@@ -1384,36 +1384,71 @@
     });
   }
 
-  /* ===== Halaman utama: carian + Mod Terhangat (Orbit Images) ===== */
-  var hotOrbit = document.getElementById("hotOrbit");
-  var hotRing = document.getElementById("hotRing");
-  var hotToggle = document.getElementById("hotToggle");
+  /* ===== Halaman utama: carian + Mod Terhangat (Carousel) ===== */
+  var hotCarousel = document.getElementById("hotCarousel");
+  var hotTrack = document.getElementById("hotTrack");
+  var hotHits = [];
+  var hotIndex = 0;
+  var hotTimer = null;
+  var hotHover = false;
+  var hotTouchX = null;
+  var hotSwiped = false;
 
-  function hotOrbitItem(hit, i, total) {
-    var angle = (360 / total) * i;
+  function hotCard(hit) {
     var icon = hit.icon_url
-      ? '<img src="' + esc(hit.icon_url) + '" alt="" width="44" height="44" loading="lazy">'
+      ? '<img src="' + esc(hit.icon_url) + '" alt="" width="72" height="72" loading="lazy">'
       : '<span class="hot-icon-blank material-symbols-rounded" aria-hidden="true">category</span>';
-    return '<a class="hot-orbit-item" style="--angle:' + angle + 'deg" href="https://modrinth.com/mod/' + esc(hit.slug) + '" target="_blank" rel="noopener" aria-label="' + esc(hit.title) + '">'
-      + '<span class="hot-orbit-item-inner">' + icon
-      + '<span class="hot-orbit-name">' + esc(hit.title) + "</span></span></a>";
+    return '<a class="hot-card" draggable="false" href="https://modrinth.com/mod/' + esc(hit.slug) + '" target="_blank" rel="noopener">'
+      + icon
+      + "<h3>" + esc(hit.title) + "</h3>"
+      + "<p>" + esc(hit.author) + "</p>"
+      + '<div class="hot-stats">'
+      + '<span><span class="material-symbols-rounded" aria-hidden="true">download</span>' + fmtCount(hit.downloads) + "</span>"
+      + '<span><span class="material-symbols-rounded" aria-hidden="true">favorite</span>' + fmtCount(hit.follows) + "</span>"
+      + "</div></a>";
   }
 
-  function syncHotToggle() {
-    var paused = hotOrbit.classList.contains("is-paused");
-    hotToggle.setAttribute("aria-pressed", String(paused));
-    document.getElementById("hotToggleIcon").textContent = paused ? "play_arrow" : "pause";
+  function hotVisible() {
+    var card = hotTrack.querySelector(".hot-card");
+    if (!card) return 1;
+    return Math.max(1, Math.floor((hotCarousel.clientWidth + 12) / (card.offsetWidth + 12)));
+  }
+  function hotMaxIndex() {
+    return Math.max(0, hotHits.length - hotVisible());
+  }
+  function hotApply() {
+    hotIndex = Math.max(0, Math.min(hotIndex, hotMaxIndex()));
+    var card = hotTrack.querySelector(".hot-card");
+    var step = card ? card.offsetWidth + 12 : 220;
+    hotTrack.style.transform = "translateX(" + (-hotIndex * step) + "px)";
+  }
+  function hotNext() {
+    if (!hotHits.length) return;
+    hotIndex = hotIndex >= hotMaxIndex() ? 0 : hotIndex + 1;
+    hotApply();
+  }
+  function hotPrev() {
+    if (!hotHits.length) return;
+    hotIndex = hotIndex <= 0 ? hotMaxIndex() : hotIndex - 1;
+    hotApply();
+  }
+  function hotStop() {
+    if (hotTimer) { clearInterval(hotTimer); hotTimer = null; }
+  }
+  function hotPlay() {
+    hotStop();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    hotTimer = setInterval(function () {
+      if (!document.hidden && !hotHover) hotNext();
+    }, 4000);
   }
 
-  function renderHotOrbit(hits) {
-    var fail = hotOrbit.querySelector(".hot-fail");
+  function renderHotCarousel(hits) {
+    var fail = hotCarousel.querySelector(".hot-fail");
     if (fail) fail.remove();
-    hotRing.style.display = "";
-    hotRing.querySelectorAll(".hot-orbit-item").forEach(function (el) { el.remove(); });
-    hotOrbit.classList.remove("is-paused");
-    var total = hits.length;
-    hotRing.insertAdjacentHTML("beforeend", hits.map(function (hit, i) { return hotOrbitItem(hit, i, total); }).join(""));
-    syncHotToggle();
+    hotHits = hits;
+    hotTrack.innerHTML = hits.map(hotCard).join("");
+    hotApply();
   }
 
   function loadHot() {
@@ -1421,23 +1456,39 @@
       .then(function (data) {
         var hits = (data && data.hits) || [];
         if (!hits.length) throw new Error("kosong");
-        renderHotOrbit(hits.slice(0, 8));
+        renderHotCarousel(hits.slice(0, 8));
       })
       .catch(function () {
-        hotRing.style.display = "none";
-        var old = hotOrbit.querySelector(".hot-fail");
+        hotTrack.innerHTML = "";
+        hotHits = [];
+        var old = hotCarousel.querySelector(".hot-fail");
         if (old) old.remove();
-        hotOrbit.insertAdjacentHTML("beforeend", '<div class="hot-fail"><p>' + T("Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.") + '</p>'
+        hotCarousel.insertAdjacentHTML("beforeend", '<div class="hot-fail"><p>' + T("Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.") + '</p>'
           + '<button id="hotRetry" class="btn btn-tonal">' + T("Cuba Semula") + "</button></div>");
       });
   }
-  hotOrbit.addEventListener("click", function (e) {
+  hotCarousel.addEventListener("click", function (e) {
+    if (hotSwiped) { hotSwiped = false; e.preventDefault(); e.stopPropagation(); return; }
     if (e.target.closest("#hotRetry")) loadHot();
   });
-  hotToggle.addEventListener("click", function () {
-    hotOrbit.classList.toggle("is-paused");
-    syncHotToggle();
+  document.getElementById("hotPrev").addEventListener("click", hotPrev);
+  document.getElementById("hotNext").addEventListener("click", hotNext);
+  hotCarousel.addEventListener("mouseenter", function () { hotHover = true; });
+  hotCarousel.addEventListener("mouseleave", function () { hotHover = false; });
+  hotCarousel.addEventListener("focusin", function () { hotHover = true; });
+  hotCarousel.addEventListener("focusout", function () { hotHover = false; });
+  hotCarousel.addEventListener("pointerdown", function (e) { hotTouchX = e.clientX; });
+  hotCarousel.addEventListener("pointercancel", function () { hotTouchX = null; });
+  hotCarousel.addEventListener("pointerup", function (e) {
+    if (hotTouchX == null) return;
+    var dx = e.clientX - hotTouchX;
+    hotTouchX = null;
+    if (dx > 40) { hotSwiped = true; hotPrev(); }
+    else if (dx < -40) { hotSwiped = true; hotNext(); }
+    setTimeout(function () { hotSwiped = false; }, 400);
   });
+  window.addEventListener("resize", hotApply);
+  hotPlay();
 
   document.getElementById("homeSearch").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1845,7 +1896,7 @@
       if (ghLastMap) ghApply(ghLastMap);
       if (lastHits && resultsEl.children.length) paintResults(lastHits.hits, lastHits.total);
       if (verAll.length && !versionsModal.hidden) renderVersions();
-      if (hotRing.querySelector(".hot-orbit-item")) loadHot();
+      if (hotTrack.querySelector(".hot-card")) loadHot();
       detectDevice();
       if (batteryPaint) batteryPaint();
       aiSyncSettings();
