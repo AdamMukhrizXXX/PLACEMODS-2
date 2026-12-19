@@ -1384,21 +1384,36 @@
     });
   }
 
-  /* ===== Halaman utama gaya Modrinth: carian + Mod Terhangat ===== */
-  var hotTrack = document.getElementById("hotTrack");
+  /* ===== Halaman utama: carian + Mod Terhangat (Orbit Images) ===== */
+  var hotOrbit = document.getElementById("hotOrbit");
+  var hotRing = document.getElementById("hotRing");
+  var hotToggle = document.getElementById("hotToggle");
 
-  function hotCard(hit) {
+  function hotOrbitItem(hit, i, total) {
+    var angle = (360 / total) * i;
     var icon = hit.icon_url
-      ? '<img src="' + esc(hit.icon_url) + '" alt="" width="72" height="72" loading="lazy">'
+      ? '<img src="' + esc(hit.icon_url) + '" alt="" width="44" height="44" loading="lazy">'
       : '<span class="hot-icon-blank material-symbols-rounded" aria-hidden="true">category</span>';
-    return '<a class="hot-card" href="https://modrinth.com/mod/' + esc(hit.slug) + '" target="_blank" rel="noopener">'
-      + icon
-      + "<h3>" + esc(hit.title) + "</h3>"
-      + "<p>" + esc(hit.author) + "</p>"
-      + '<div class="hot-stats">'
-      + '<span><span class="material-symbols-rounded" aria-hidden="true">download</span>' + fmtCount(hit.downloads) + "</span>"
-      + '<span><span class="material-symbols-rounded" aria-hidden="true">favorite</span>' + fmtCount(hit.follows) + "</span>"
-      + "</div></a>";
+    return '<a class="hot-orbit-item" style="--angle:' + angle + 'deg" href="https://modrinth.com/mod/' + esc(hit.slug) + '" target="_blank" rel="noopener" aria-label="' + esc(hit.title) + '">'
+      + '<span class="hot-orbit-item-inner">' + icon
+      + '<span class="hot-orbit-name">' + esc(hit.title) + "</span></span></a>";
+  }
+
+  function syncHotToggle() {
+    var paused = hotOrbit.classList.contains("is-paused");
+    hotToggle.setAttribute("aria-pressed", String(paused));
+    document.getElementById("hotToggleIcon").textContent = paused ? "play_arrow" : "pause";
+  }
+
+  function renderHotOrbit(hits) {
+    var fail = hotOrbit.querySelector(".hot-fail");
+    if (fail) fail.remove();
+    hotRing.style.display = "";
+    hotRing.querySelectorAll(".hot-orbit-item").forEach(function (el) { el.remove(); });
+    hotOrbit.classList.remove("is-paused");
+    var total = hits.length;
+    hotRing.insertAdjacentHTML("beforeend", hits.map(function (hit, i) { return hotOrbitItem(hit, i, total); }).join(""));
+    syncHotToggle();
   }
 
   function loadHot() {
@@ -1406,22 +1421,22 @@
       .then(function (data) {
         var hits = (data && data.hits) || [];
         if (!hits.length) throw new Error("kosong");
-        hotTrack.innerHTML = hits.map(hotCard).join("");
+        renderHotOrbit(hits.slice(0, 8));
       })
       .catch(function () {
-        hotTrack.innerHTML = '<div class="hot-fail"><p>' + T("Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.") + '</p>'
-          + '<button id="hotRetry" class="btn btn-tonal">' + T("Cuba Semula") + "</button></div>";
+        hotRing.style.display = "none";
+        var old = hotOrbit.querySelector(".hot-fail");
+        if (old) old.remove();
+        hotOrbit.insertAdjacentHTML("beforeend", '<div class="hot-fail"><p>' + T("Mod Terhangat gagal dimuatkan. Semak sambungan internet anda.") + '</p>'
+          + '<button id="hotRetry" class="btn btn-tonal">' + T("Cuba Semula") + "</button></div>");
       });
   }
-  hotTrack.addEventListener("click", function (e) {
+  hotOrbit.addEventListener("click", function (e) {
     if (e.target.closest("#hotRetry")) loadHot();
   });
-
-  document.getElementById("hotPrev").addEventListener("click", function () {
-    hotTrack.scrollBy({ left: -hotTrack.clientWidth * 0.8, behavior: "smooth" });
-  });
-  document.getElementById("hotNext").addEventListener("click", function () {
-    hotTrack.scrollBy({ left: hotTrack.clientWidth * 0.8, behavior: "smooth" });
+  hotToggle.addEventListener("click", function () {
+    hotOrbit.classList.toggle("is-paused");
+    syncHotToggle();
   });
 
   document.getElementById("homeSearch").addEventListener("submit", function (e) {
@@ -1830,7 +1845,7 @@
       if (ghLastMap) ghApply(ghLastMap);
       if (lastHits && resultsEl.children.length) paintResults(lastHits.hits, lastHits.total);
       if (verAll.length && !versionsModal.hidden) renderVersions();
-      if (hotTrack.children.length) loadHot();
+      if (hotRing.querySelector(".hot-orbit-item")) loadHot();
       detectDevice();
       if (batteryPaint) batteryPaint();
       aiSyncSettings();
