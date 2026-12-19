@@ -1332,13 +1332,15 @@ main {
 .ai-page {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 120px);
-  height: calc(100dvh - 120px);
+  height: calc(100dvh - var(--topbar-h, 70px));
   max-width: 860px;
   margin: 0 auto;
-  padding: 0;
+  padding: 10px clamp(16px, 4vw, 32px) 0;
   position: relative;
 }
+html.page-ai, body.page-ai { overflow: hidden; }
+body.page-ai main { padding: 0; }
+body.page-ai .footer { display: none; }
 .ai-top {
   display: flex;
   align-items: center;
@@ -1379,7 +1381,7 @@ main {
 .ai-key-note a { color: var(--primary); font-weight: 600; }
 .ai-stage {
   flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 16px 4px; display: flex; flex-direction: column;
+  padding: 16px 4px 8px; display: flex; flex-direction: column;
   scrollbar-width: thin;
 }
 .ai-welcome {
@@ -1456,7 +1458,8 @@ main {
   40% { opacity: 1; }
 }
 .ai-composer {
-  border-top: 1px solid var(--outline-variant); padding: 12px 4px 6px;
+  border-top: 1px solid var(--outline-variant);
+  padding: 10px 4px max(8px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 8px;
   background: var(--surface);
 }
@@ -1477,10 +1480,16 @@ main {
 .ai-send:disabled { opacity: 0.4; transform: none; }
 .ai-status { margin: 0; font-size: 0.75rem; color: var(--on-surface-variant); min-height: 16px; }
 @media (max-width: 720px) {
-  .ai-page { height: calc(100vh - 96px); height: calc(100dvh - 96px); }
-  .ai-stage { padding: 12px 0; }
+  .ai-page { height: calc(100dvh - var(--topbar-h, 66px)); padding: 8px 16px 0; }
+  .ai-stage { padding: 10px 0 6px; }
   .ai-set-grid { grid-template-columns: 1fr; }
-  .ai-suggest { grid-template-columns: 1fr; max-width: 100%; }
+  .ai-suggest { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; max-width: 100%; }
+  .ai-suggest-card { padding: 10px 12px; gap: 0; }
+  .ai-suggest-card .material-symbols-rounded { font-size: 18px; margin-bottom: 2px; }
+  .ai-suggest-t { font-size: 0.8rem; }
+  .ai-suggest-d { display: none; }
   .ai-greet { font-size: 1.25rem; }
+  .ai-sub { font-size: 0.85rem; padding: 0 8px; }
   .ai-logo { font-size: 52px; }
+  .ai-brand-sub { display: none; }
 }

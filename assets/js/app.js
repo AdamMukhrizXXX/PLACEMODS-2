@@ -56,7 +56,9 @@
     document.querySelectorAll(".nav-item").forEach(function (item) {
       item.classList.toggle("is-active", item.getAttribute("data-nav") === id);
     });
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
+    document.body.classList.toggle("page-ai", id === "ai");
+    document.documentElement.classList.toggle("page-ai", id === "ai");
+    if (id === "ai" || window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
     if (document.body.classList.contains("sidebar-open")) setSidebar(false);
     if (id === "mods" && !state.loading && resultsEl.children.length === 0) {
       loadTags().then(function () { runSearch(); });
@@ -81,6 +83,13 @@
 
   /* ===== Butiran gerak (topbar) ===== */
   var topbar = document.querySelector(".topbar");
+  function syncTopbarH() {
+    document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+  }
+  syncTopbarH();
+  window.addEventListener("resize", syncTopbarH);
+  window.addEventListener("load", syncTopbarH);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarH);
   window.addEventListener("scroll", function () {
     topbar.classList.toggle("is-scrolled", window.scrollY > 8);
   }, { passive: true });
