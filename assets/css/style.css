@@ -1285,11 +1285,16 @@ main {
   padding: 10px 12px;
   color: #fff;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(6, 8, 14, 0.05) 20%, rgba(6, 8, 14, 0.72) 90%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 14px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 14px),
+  background-image:
+    linear-gradient(180deg, rgba(6, 8, 14, 0.18) 20%, rgba(6, 8, 14, 0.74) 90%),
+    var(--art, none),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 14px),
     radial-gradient(150% 110% at 50% -10%, hsl(var(--vh) 85% 60%), hsl(var(--vh) 78% 38%) 55%, hsl(calc(var(--vh) + 18) 85% 20%));
+  background-size: cover, cover, auto, auto, auto;
+  background-position: center, center, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, no-repeat;
+  transition: background-image 0.4s;
 }
 .vgcard-art::after {
   content: "";
