@@ -768,9 +768,15 @@
     }
     return 0;
   }
+  function gvNorm(gv) {
+    return String(gv).replace(/[-_ ]?(pre|rc|snapshot|Pre-release)[-_ ]?\d*(\.\d+)*$/i, "");
+  }
   function gvKey(v) {
     var gvs = (v.game_versions || []).slice().sort(gvCompareDesc);
-    return gvs[0] || "lain";
+    return gvNorm(gvs[0] || "lain");
+  }
+  function gvHasVer(v, gv) {
+    return (v.game_versions || []).some(function (g) { return g === gv || gvNorm(g) === gv; });
   }
   function gvFamily(gv) {
     var m = String(gv).match(/^(\d+)\.(\d+)/);
@@ -824,7 +830,7 @@
         var ok = verFilterLoaders.every(function (l) { return ls.indexOf(l) !== -1; });
         if (!ok) return false;
       }
-      if (!skipGV && verGV !== "semua" && (v.game_versions || []).indexOf(verGV) === -1) return false;
+      if (!skipGV && verGV !== "semua" && !gvHasVer(v, verGV)) return false;
       if (!q) return true;
       return ((v.version_number || "") + " " + (v.game_versions || []).join(" ") + " " + (v.loaders || []).join(" "))
         .toLowerCase().indexOf(q) !== -1;
@@ -846,10 +852,13 @@
       + '<span class="vgcard-art" style="--vh:150"><span class="vgcard-mc">MC // SEMUA</span>'
       + '<span class="vgcard-num">&infin;</span><span class="vgcard-ed">Semua versi</span></span>'
       + '<span class="vgcard-info"><span class="vgcard-count">' + verAll.length + " versi</span></span></button>";
+    var gvTypeMap = {};
+    tags.versions.forEach(function (g) { if (g && g.version) gvTypeMap[g.version] = g.version_type; });
     keys.forEach(function (k) {
       var vs = map[k].sort(function (a, b) { return new Date(b.date_published) - new Date(a.date_published); });
       var newest = vs[0];
-      var t = TYPE_LABEL[newest.version_type] || newest.version_type;
+      var mcType = gvTypeMap[k];
+      var t = (TYPE_LABEL[mcType] || TYPE_LABEL[newest.version_type] || newest.version_type).toUpperCase();
       var ed = gvEdition(k);
       var art = gvArtUrl(k);
       var style = '--vh:' + gvHue(k) + (art ? ';--art:url(' + art + ')' : '');
