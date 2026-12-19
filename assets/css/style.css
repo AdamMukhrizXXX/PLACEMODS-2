@@ -73,6 +73,11 @@ body {
 .material-symbols-rounded {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
   vertical-align: middle;
+  display: inline-block;
+  width: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
 }
 
 button, select, input, a { font-family: inherit; }
@@ -433,15 +438,15 @@ main {
 .hero-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.1rem, 5.4vw, 3.4rem);
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
   line-height: 1.12;
   margin: 0 0 16px;
 }
 .hero-sub { color: var(--on-surface-variant); font-size: 1.06rem; max-width: 56ch; }
 .hero-title-sub { display: inline; }
 /* Effect typing smooth: huruf fade-slide, caret berkelip lembut, aksen warna */
-.typing { display: inline-flex; align-items: baseline; white-space: nowrap; }
-#typingWord { display: inline-block; color: var(--primary); }
+.typing { display: inline-flex; align-items: baseline; white-space: normal; max-width: 100%; }
+#typingWord { display: inline-block; color: var(--primary); white-space: normal; }
 .tw-ch { display: inline-block; animation: tw-in 0.18s ease-out; }
 @keyframes tw-in {
   from { opacity: 0; transform: translateY(0.22em); }
@@ -1264,49 +1269,57 @@ main {
 }
 .hot-title .material-symbols-rounded { color: #d84a1b; }
 .hot-nav { display: flex; gap: 4px; }
-.hot-track {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 4px 2px 12px;
-  scrollbar-width: thin;
+/* ===== Orbit Images (inspirasi ReactBits OrbitingCircles) ===== */
+.hot-orbit {
+  position: relative;
+  width: min(92vw, 420px);
+  aspect-ratio: 1 / 1;
+  margin: 14px auto 4px;
+  overflow: clip;
+  --orbit-r: clamp(100px, 30vw, 140px);
 }
-.hot-card {
-  flex: 0 0 208px;
-  scroll-snap-align: start;
-  background: var(--surface-container);
-  border-radius: var(--radius-l);
-  padding: 14px;
-  text-decoration: none;
-  color: var(--on-surface);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  box-shadow: var(--elev-1);
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-emphasized);
+.hot-orbit-ring {
+  position: absolute; inset: 0;
+  animation: orbit-rotate 36s linear infinite;
 }
-.hot-card:hover { transform: translateY(-4px); box-shadow: var(--elev-2); }
-.hot-card img, .hot-icon-blank {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  object-fit: cover;
-  background: var(--surface-container-high);
+@keyframes orbit-rotate { to { transform: rotate(360deg); } }
+.hot-orbit:hover .hot-orbit-ring,
+.hot-orbit:hover .hot-orbit-item-inner,
+.hot-orbit.is-paused .hot-orbit-ring,
+.hot-orbit.is-paused .hot-orbit-item-inner { animation-play-state: paused; }
+.hot-orbit-center {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 68px; height: 68px; border-radius: 50%;
+  display: grid; place-items: center; z-index: 2;
+  background: var(--primary-container); color: var(--on-primary-container);
+  box-shadow: var(--elev-2), 0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent);
 }
+.hot-orbit-center .material-symbols-rounded { font-size: 30px; }
+.hot-orbit-item {
+  position: absolute; left: 50%; top: 50%;
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--orbit-r))) rotate(calc(-1 * var(--angle))) translate(-50%, -50%);
+}
+.hot-orbit-item-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 92px;
+  animation: orbit-counter 36s linear infinite;
+}
+@keyframes orbit-counter { to { transform: rotate(-360deg); } }
+.hot-orbit-item img, .hot-orbit-item .hot-icon-blank {
+  width: 44px; height: 44px; border-radius: 12px;
+  object-fit: cover; background: var(--surface-container-high);
+  box-shadow: 0 0 0 1px var(--outline-variant), 0 2px 6px var(--shadow);
+  transition: transform 0.3s var(--ease-spring);
+}
+.hot-orbit-item:hover img, .hot-orbit-item:hover .hot-icon-blank { transform: scale(1.15) rotate(-4deg); }
 .hot-icon-blank { display: grid; place-items: center; color: var(--outline); }
-.hot-card h3 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
-.hot-card p { margin: 0; font-size: 0.78rem; color: var(--on-surface-variant); }
-.hot-stats { display: flex; gap: 12px; margin-top: 6px; }
-.hot-stats span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--on-surface-variant);
+.hot-orbit-name {
+  font-size: 0.66rem; font-weight: 600; color: var(--on-surface);
+  max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-align: center;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-radius: 6px; padding: 1px 4px;
 }
-.hot-stats .material-symbols-rounded { font-size: 15px; }
 
 /* ===== Cip jenis versi ===== */
 .type-chips {
