@@ -1363,9 +1363,51 @@ main {
 }
 .ver-row:hover { border-color: var(--primary); transform: translateY(-1px); }
 .ver-row.is-open { border-radius: var(--radius-m); }
+.ver-art {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-image:
+    linear-gradient(180deg, rgba(6, 8, 14, 0.08) 30%, rgba(6, 8, 14, 0.6) 100%),
+    var(--art, none),
+    radial-gradient(130% 130% at 50% -10%, hsl(var(--vh) 85% 62%), hsl(var(--vh) 78% 36%) 60%, hsl(calc(var(--vh) + 18) 85% 20%));
+  background-size: cover, cover, cover;
+  background-position: center;
+  transition: transform 0.3s var(--ease-emphasized), box-shadow 0.3s;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ver-art::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: hsl(var(--vh) 60% 13% / 0.85);
+  clip-path: polygon(0 64%, 14% 42%, 30% 62%, 48% 30%, 66% 56%, 84% 34%, 100% 52%, 100% 100%, 0 100%);
+}
+.ver-art-num {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  text-align: center;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.ver-row:hover .ver-art { transform: scale(1.08) rotate(-1.5deg); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px hsl(var(--vh) 70% 40% / 0.35); }
+.ver-row.is-open .ver-art { border-radius: 12px; }
 .ver-exp-head {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 12px;
   width: 100%;
