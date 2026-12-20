@@ -24,14 +24,18 @@ Link laman: https://adammukhrizxxx.github.io/PLACEMODS-2/
 - **Sidebar menu** berinspirasikan corak animasi ReactBits (item masuk berperingkat, drawer gelongsor dengan scrim)
 - **Sistem loading**: splash screen, skeleton shimmer semasa carian, keadaan kosong dan ralat dengan butang cuba lagi
 - **Sistem bahasa**: Bahasa Melayu, Indonesia dan English melalui pemilih bahasa pada bar atas; pilihan disimpan dalam pelayar dan kandungan dinamik dirender semula apabila bahasa bertukar
+- **Studio Create Cosmetic**: halaman `#create` dengan pratonton Skinview3D, layout landscape, dan tindakan Create / Import / Export untuk skin cosmetic
+- **Import dan export fail**: import `.jar` (Mod), `.zip` (Texture Pack), `.txt` atau `.png`; export sebagai Texture Pack `.zip`, Mod `.jar`, Skin `.png` atau Metadata `.txt`
 
 ## Struktur
 
 ```
-index.html          halaman utama (satu fail, 5 seksyen)
+index.html          halaman utama (satu fail, 6 seksyen)
 assets/css/style.css  tema Material You
 assets/js/app.js      navigasi, tema, carian Modrinth
 assets/js/i18n.js     sistem bahasa (ms/id/en) dan penterjemahan
+assets/js/create.js   Studio Create Cosmetic dengan Skinview3D
+assets/js/vendor/     Skinview3D dan JSZip tempatan
 ```
 
 ## Jalankan tempatan
@@ -49,6 +53,8 @@ Laman statik, dihoskan melalui GitHub Pages pada branch `main`.
 ## Kredit
 
 - Data mod: [Modrinth API](https://docs.modrinth.com/)
+- Pratonton skin 3D: [Skinview3D](https://github.com/bs-community/skinview3d)
+- Pemprosesan archive: [JSZip](https://stuk.github.io/jszip/)
 - Inspirasikan animasi menu: [ReactBits](https://reactbits.dev)
 - Ikon launcher: diambil dari repo rasmi setiap launcher (`assets/img/`), kecuali logo Nux Launcher 2 yang dibekalkan pemilik laman
 - Semua launcher dan mod adalah hak milik pembangun masing-masing. Projek ini tidak berafiliasi dengan Mojang Studios.
