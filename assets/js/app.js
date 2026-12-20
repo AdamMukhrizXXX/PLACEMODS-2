@@ -46,7 +46,7 @@
   scrim.addEventListener("click", function () { setSidebar(false); });
 
   /* ===== Navigasi seksyen ===== */
-  var SECTIONS = ["utama", "launcher", "mods", "panduan", "tentang", "ai"];
+  var SECTIONS = ["utama", "launcher", "mods", "create", "panduan", "tentang", "ai"];
 
   function showSection(id) {
     if (SECTIONS.indexOf(id) === -1) id = "utama";
@@ -63,7 +63,9 @@
     });
     document.body.classList.toggle("page-ai", id === "ai");
     document.documentElement.classList.toggle("page-ai", id === "ai");
-    if (id === "ai" || window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
+    document.body.classList.toggle("page-create", id === "create");
+    document.documentElement.classList.toggle("page-create", id === "create");
+    if (id === "ai" || id === "create" || window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
     if (document.body.classList.contains("sidebar-open")) setSidebar(false);
     if (id === "mods" && !state.loading && resultsEl.children.length === 0) {
       loadTags().then(function () { runSearch(); });
@@ -74,6 +76,8 @@
       aiRefresh();
       setTimeout(function () { aiInput.focus(); }, 300);
     }
+    if (id === "create" && window.PM2Create && window.PM2Create.show) window.PM2Create.show();
+    if (id !== "create" && window.PM2Create && window.PM2Create.hide) window.PM2Create.hide();
   }
 
   function routeFromHash() {

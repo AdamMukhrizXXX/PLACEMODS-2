@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#f6fbf4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10140f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261219t19">
+<link rel="stylesheet" href="assets/css/style.css?v=20261220t01">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='24' fill='%233F6837'/%3E%3Crect x='30' y='30' width='40' height='40' rx='8' fill='%23C0F0B0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -67,6 +67,8 @@
       <span class="material-symbols-rounded" aria-hidden="true">get_app</span><span>Launcher</span></a></li>
     <li><a href="#mods" class="nav-item" data-nav="mods">
       <img class="nav-logo" src="assets/img/modrinth.png" alt="" width="22" height="22"><span>Modrinth</span></a></li>
+    <li><a href="#create" class="nav-item" data-nav="create">
+      <span class="material-symbols-rounded" aria-hidden="true">palette</span><span>Studio</span></a></li>
     <li><a href="#panduan" class="nav-item" data-nav="panduan">
       <span class="material-symbols-rounded" aria-hidden="true">menu_book</span><span>Panduan</span></a></li>
     <li><a href="#tentang" class="nav-item" data-nav="tentang">
@@ -407,6 +409,80 @@
       <span id="pageInfo" class="page-info"></span>
       <button id="pageNext" class="btn btn-tonal" disabled>Seterusnya</button>
     </nav>
+  </section>
+
+  <section id="create" class="section create-page no-i18n" aria-labelledby="create-h" hidden>
+    <h2 id="create-h" class="sr-only">Studio Create Cosmetic</h2>
+    <div class="create-top">
+      <div class="create-brand">
+        <span class="create-logo material-symbols-rounded" aria-hidden="true">palette</span>
+        <div>
+          <p class="create-brand-title">Studio Create Cosmetic</p>
+          <p class="create-brand-sub">Skinview3D · Create / Import / Export</p>
+        </div>
+      </div>
+      <div class="create-top-actions">
+        <span class="create-landscape-chip"><span class="material-symbols-rounded" aria-hidden="true">screen_rotation</span>Landscape</span>
+        <button type="button" id="createOrientationBtn" class="icon-btn" aria-label="Kunci skrin kepada landscape" title="Kunci skrin kepada landscape">
+          <span class="material-symbols-rounded" aria-hidden="true">screen_rotation</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="create-layout">
+      <div class="create-preview">
+        <canvas id="createCanvas" aria-label="Pratonton cosmetic 3D"></canvas>
+        <div id="createPreviewFallback" class="create-preview-fallback" hidden>
+          <span class="material-symbols-rounded" aria-hidden="true">web_asset_off</span>
+          <p>Skinview3D tidak dapat dimuatkan pada peranti ini.</p>
+        </div>
+        <span class="create-preview-badge">Skinview3D</span>
+      </div>
+
+      <div class="create-panel">
+        <div class="create-actions" role="group" aria-label="Tindakan studio">
+          <button type="button" id="createNewBtn" class="btn btn-filled">
+            <span class="material-symbols-rounded" aria-hidden="true">add</span>Create
+          </button>
+          <button type="button" id="createImportBtn" class="btn btn-tonal">
+            <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>Import
+          </button>
+          <button type="button" id="createExportBtn" class="btn btn-tonal">
+            <span class="material-symbols-rounded" aria-hidden="true">download</span>Export
+          </button>
+        </div>
+
+        <input type="file" id="createFile" accept=".jar,.zip,.txt,.png,application/java-archive,application/zip,text/plain,image/png" hidden>
+        <div id="createFileChip" class="create-file-chip" hidden>
+          <span class="material-symbols-rounded" aria-hidden="true">description</span>
+          <span id="createFileName"></span>
+          <button type="button" id="createFileRemove" class="icon-btn" aria-label="Buang fail dipilih">
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="create-meta">
+          <label>Nama cosmetic
+            <input type="text" id="createName" value="Cosmetic" autocomplete="off">
+          </label>
+          <label>Jenis eksport
+            <select id="createExportType">
+              <option value="zip">Texture Pack (.zip)</option>
+              <option value="jar">Mod (.jar)</option>
+              <option value="png">Skin (.png)</option>
+              <option value="txt">Metadata (.txt)</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="createStatus" class="create-status" role="status" aria-live="polite"></p>
+
+        <div class="create-note">
+          <p>Format disokong: <strong>.jar</strong> (Mod) dan <strong>.zip</strong> (Texture Pack). Export juga boleh sebagai <strong>.txt</strong> atau <strong>.jar</strong>.</p>
+          <p>Upload ke Modrinth / Curseforge belum diaktifkan — skop kini Create, Import dan Export sahaja.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="panduan" class="section" aria-labelledby="panduan-h" hidden>
@@ -765,6 +841,9 @@
 </footer>
 
 <script src="assets/js/i18n.js?v=20261219t14" defer></script>
-<script src="assets/js/app.js?v=20261219t15" defer></script>
+<script src="assets/js/vendor/skinview3d.bundle.js?v=20261220t01" defer></script>
+<script src="assets/js/vendor/jszip.min.js?v=20261220t01" defer></script>
+<script src="assets/js/create.js?v=20261220t01" defer></script>
+<script src="assets/js/app.js?v=20261220t01" defer></script>
 </body>
 </html>
