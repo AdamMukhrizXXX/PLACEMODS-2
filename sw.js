@@ -1,8 +1,9 @@
-var CACHE = "pm2-v20";
+var CACHE = "pm2-v21";
 var SHELL = [
   "./",
   "./index.html",
   "./assets/css/style.css",
+  "./assets/css/studio.css",
   "./assets/js/app.js",
   "./assets/js/i18n.js",
   "./assets/js/create.js",
@@ -10,6 +11,8 @@ var SHELL = [
   "./assets/js/vendor/jszip.min.js",
   "./manifest.webmanifest",
   "./assets/img/modrinth.png",
+  "./assets/img/steve.png",
+  "./assets/img/alex.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",
   "./assets/img/icon-maskable-192.png",
